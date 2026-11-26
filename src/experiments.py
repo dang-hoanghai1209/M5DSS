@@ -1,12 +1,13 @@
-"""Reproducible v2 experiments. All policy calculations use src.policy/simulation."""
+"""Forecast experiments and the original v2 policy study."""
 import os
 os.environ.setdefault('OMP_NUM_THREADS','4')
 from pathlib import Path
-from dataclasses import replace
+from dataclasses import dataclass
 import json,hashlib,platform,time
 import numpy as np
 import pandas as pd
 import joblib,sklearn
+from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingRegressor
 from .data import ROOT,load_sales,to_wide
 from .forecast import ForecastService,feature_matrix,FEATURES,metrics
@@ -16,6 +17,40 @@ from .simulation import simulate
 MODES=['Ưu tiên rủi ro','Cân đối','Lợi ích biên']
 SCENARIOS={'Base':(7,1.,1.),'DemandPlus20':(7,1.2,1.),
            'LeadTime10':(10,1.,1.),'BudgetMinus30':(7,1.,.7)}
+
+@dataclass(frozen=True)
+class ForecastExperiment:
+    training_start: str
+    training_until: str
+    refit_until: str
+    model_dir: Path
+    result_dir: Path
+    models: tuple[str, ...]
+    model_version: str
+    extended_metrics: bool = False
+
+    @property
+    def origins(self):
+        return {
+            'train': pd.date_range(self.training_start, self.training_until, freq='MS'),
+            'refit': pd.date_range(self.training_start, self.refit_until, freq='MS'),
+            'validation': pd.date_range(pd.Timestamp(self.training_until) + pd.Timedelta(days=1),
+                                        periods=4, freq='QS-JAN'),
+            'test': pd.date_range(pd.Timestamp(self.refit_until) + pd.Timedelta(days=1),
+                                  periods=4, freq='QS-JAN'),
+        }
+
+
+KAGGLE = ForecastExperiment(
+    '2014-02-01', '2015-12-31', '2016-12-31', ROOT/'models', ROOT/'results',
+    ('HGB60', 'HGB120', 'MA28', 'Seasonal Naive 7'), 'HGB120_train2016_v2',
+)
+M5 = ForecastExperiment(
+    '2012-03-01', '2013-12-31', '2014-12-31', ROOT/'models_m5', ROOT/'results_m5',
+    ('Seasonal Naive 7', 'HGB120', 'LightGBM'), 'HGB120_m5_train2014_mvp',
+    extended_metrics=True,
+)
+
 
 def collect(wide,origins):
     return (np.vstack([feature_matrix(wide,o,30) for o in origins]),
@@ -32,41 +67,89 @@ class CachedService(ForecastService):
         if key not in self._cache:self._cache[key]=super().predict(origin,horizon,method)
         return self._cache[key]
 
-def evaluate_forecast(wide):
-    train=pd.date_range('2014-02-01','2015-12-01',freq='MS')
-    val=pd.to_datetime(['2016-01-01','2016-04-01','2016-07-01','2016-10-01'])
-    test=pd.to_datetime(['2017-01-01','2017-04-01','2017-07-01','2017-10-01'])
-    x,y=collect(wide,train);xv,yv=collect(wide,val);xt,yt=collect(wide,test)
-    xr,yr=collect(wide,pd.date_range('2014-02-01','2016-12-01',freq='MS'))
+def make_estimators(config):
+    estimators = {}
+    for name in config.models:
+        if name.startswith('HGB'):
+            estimators[name] = make_model(int(name.removeprefix('HGB')))
+        elif name == 'LightGBM':
+            try:
+                from lightgbm import LGBMRegressor
+            except ImportError as exc:
+                raise RuntimeError('Cài LightGBM bằng python -m pip install -r requirements-dev.txt') from exc
+            estimators[name] = LGBMRegressor(
+                objective='regression', n_estimators=120, learning_rate=.08,
+                num_leaves=31, min_child_samples=30, reg_lambda=1, max_bin=255,
+                random_state=42, deterministic=True, force_col_wise=True,
+                n_jobs=4, verbosity=-1,
+            )
+    return estimators
+
+
+def _extra_metrics(wide, origins, actual, prediction):
+    # Arrays have shape (origin, forecast day, series). Each scale uses
+    # first differences from the observed history before its own origin.
+    scales = np.stack([wide.loc[wide.index < day].diff().pow(2).mean().to_numpy()
+                       for day in origins])
+    valid = np.isfinite(scales) & (scales > 0)
+    mse = ((prediction.astype(float) - actual) ** 2).mean(axis=1)
+    rmsse = np.sqrt(mse[valid] / scales[valid])
+    return {'bias_pred_minus_actual': float(np.mean(prediction - actual)),
+            'mean_series_rmsse': float(rmsse.mean()) if rmsse.size else np.nan,
+            'rmsse_origin_series_n': int(rmsse.size)}
+
+
+def evaluate_forecast(wide, config=KAGGLE):
+    origins = config.origins
+    val, test = origins['validation'], origins['test']
+    for split, cutoff in [('train', config.training_until), ('refit', config.refit_until)]:
+        if origins[split][-1] + pd.Timedelta(days=29) > pd.Timestamp(cutoff):
+            raise ValueError(f'Nhãn {split} vượt ngày chốt huấn luyện.')
+    estimators = make_estimators(config)
+    x,y=collect(wide,origins['train']);xv,yv=collect(wide,val);xt,yt=collect(wide,test)
+    xr,yr=collect(wide,origins['refit'])
     rows=[];predictions={};first_models={};final_models={};val_predictions={}
-    for it in [60,120]:
-        name=f'HGB{it}';first_models[name]=make_model(it).fit(x,y)
-        val_predictions[name]=np.maximum(0,first_models[name].predict(xv))
-        final_models[name]=make_model(it).fit(xr,yr)
-        predictions[name]=np.maximum(0,final_models[name].predict(xt))
-    baseline=ForecastService(wide)
-    for name in ['MA28','Seasonal Naive 7']:
-        val_predictions[name]=np.concatenate([baseline.predict(o,30,name).reshape(-1) for o in val])
-        predictions[name]=np.concatenate([baseline.predict(o,30,name).reshape(-1) for o in test])
+    baseline = ForecastService(wide)
+    for name in config.models:
+        if name not in estimators:
+            val_predictions[name] = np.concatenate([baseline.predict(o,30,name).reshape(-1) for o in val])
+            predictions[name] = np.concatenate([baseline.predict(o,30,name).reshape(-1) for o in test])
+            continue
+        train_x, val_x, refit_x, test_x = x, xv, xr, xt
+        if name == 'LightGBM':
+            train_x, val_x, refit_x, test_x = (
+                pd.DataFrame(matrix, columns=FEATURES) for matrix in (x, xv, xr, xt)
+            )
+        first_models[name] = clone(estimators[name]).fit(train_x, y)
+        val_predictions[name] = np.maximum(0, first_models[name].predict(val_x))
+        final_models[name] = clone(estimators[name]).fit(refit_x, yr)
+        predictions[name] = np.maximum(0, final_models[name].predict(test_x))
     for name in predictions:
         for split,actual,pred in [('validation',yv,val_predictions[name]),('test',yt,predictions[name])]:
             for h in [7,14,30]:
-                a=actual.reshape(4,30,-1)[:,:h].reshape(-1)
-                p=pred.reshape(4,30,-1)[:,:h].reshape(-1)
-                rows.append(dict(model=name,split=split,horizon=h,n=len(a),**metrics(a,p)))
+                a = actual.reshape(len(origins[split]),30,-1)[:,:h]
+                p = pred.reshape(len(origins[split]),30,-1)[:,:h]
+                scores = metrics(a.reshape(-1), p.reshape(-1))
+                if config.extended_metrics:
+                    scores.update(_extra_metrics(wide, origins[split], a, p))
+                rows.append(dict(model=name,split=split,horizon=h,n=a.size,**scores))
     sigma=(yv-val_predictions['HGB120']).reshape(-1,len(wide.columns)).std(0,ddof=1)
-    meta={'model_version':'HGB120_train2016_v2','trained_until':'2016-12-31',
-        'training_last_target':'2016-12-30','features':FEATURES,'pairs':[list(p) for p in wide.columns],
+    meta={'model_version':config.model_version,'trained_until':config.refit_until,
+        'training_last_target':str((origins['refit'][-1]+pd.Timedelta(days=29)).date()),'features':FEATURES,'pairs':[list(p) for p in wide.columns],
         'sklearn':sklearn.__version__,'validation':metrics(yv,val_predictions['HGB120']),
         'note':'Chosen by validation MAE; sigma uses four 2016 windows. Policy development sigma uses Jan 2016 only.'}
-    (ROOT/'models').mkdir(exist_ok=True)
-    joblib.dump(final_models['HGB120'],ROOT/'models/hgb120.joblib')
-    (ROOT/'models/metadata.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
-    np.save(ROOT/'models/sigma.npy',sigma)
-    # Development service never reads future calibration errors in 2016.
-    jan=val_predictions['HGB120'].reshape(4,30,-1)[0]
-    jan_y=yv.reshape(4,30,-1)[0]
-    dev=CachedService(wide,first_models['HGB120'],{'trained_until':'2015-12-31'},(jan_y-jan).std(0,ddof=1))
+    if config.extended_metrics:
+        meta['note'] = 'Fixed HGB120 comparator. Sigma is based on 2014 validation; policy was not run.'
+    config.model_dir.mkdir(exist_ok=True)
+    joblib.dump(final_models['HGB120'],config.model_dir/'hgb120.joblib')
+    if 'LightGBM' in final_models:
+        joblib.dump(final_models['LightGBM'], config.model_dir/'lightgbm.joblib')
+    (config.model_dir/'metadata.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
+    np.save(config.model_dir/'sigma.npy',sigma)
+    # Development service uses errors from the first validation origin only.
+    jan=val_predictions['HGB120'].reshape(len(val),30,-1)[0]
+    jan_y=yv.reshape(len(val),30,-1)[0]
+    dev=CachedService(wide,first_models['HGB120'],{'trained_until':config.training_until},(jan_y-jan).std(0,ddof=1))
     final=CachedService(wide,final_models['HGB120'],meta,sigma)
     index=pd.MultiIndex.from_product([test,range(1,31),list(wide.columns)],names=['origin','horizon','pair'])
     predframe=index.to_frame(index=False)
@@ -77,7 +160,7 @@ def evaluate_forecast(wide):
     return pd.DataFrame(rows),predframe,dev,final,meta
 
 def run_all():
-    started=time.time();out=ROOT/'results';out.mkdir(exist_ok=True)
+    started=time.time();out=KAGGLE.result_dir;out.mkdir(exist_ok=True)
     frame=load_sales();wide=to_wide(frame)
     print('Training and evaluating forecast models...',flush=True)
     metric_rows,preds,dev,final,meta=evaluate_forecast(wide)

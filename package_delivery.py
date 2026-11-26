@@ -19,7 +19,7 @@ def main():
     assert word['created'] and word['structural_checks']
     dest=ROOT/'delivery'/'trajectory_1_1';dest.mkdir(parents=True,exist_ok=True);archive=dest/'DA_Nhom12_trajectory_1_1.zip'
     if archive.exists():raise RuntimeError('Final ZIP already exists; do not overwrite')
-    excluded={'runtime','delivery','__pycache__','.git','.ipynb_checkpoints','.venv','venv','.agents','.codex'}
+    excluded={'data_m5','models_m5','results_m5','runtime','delivery','__pycache__','.git','.ipynb_checkpoints','.venv','venv','.agents','.codex'}
     files=[p for p in ROOT.rglob('*') if p.is_file() and not any(x in excluded for x in p.relative_to(ROOT).parts) and not p.name.startswith('~$') and p.suffix not in {'.sqlite','.db','.pyc'} and p!=ROOT/'MANIFEST_SHA256.json']
     manifest={p.relative_to(ROOT).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
     (ROOT/'MANIFEST_SHA256.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')

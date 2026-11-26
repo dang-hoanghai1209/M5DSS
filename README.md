@@ -96,3 +96,37 @@ lịch sử, không cần chạy. `build_report.py` chỉ dành báo cáo v2, kh
 
 Gói cuối không có DB/cache/môi trường ảo. Manifest không thay kiểm chứng.
 Người duyệt tự khai, không xác thực; chưa phải hệ thống vận hành nhiều người.
+
+## Thử nghiệm dự báo trên M5
+
+Tải và giải nén `sales_train_evaluation.csv`, `calendar.csv`, `sell_prices.csv`
+từ [M5 Forecasting](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data).
+Kiểm tra [điều khoản cuộc thi](https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules)
+trước khi sử dụng hoặc chia sẻ dữ liệu.
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python research_m5.py --data-dir data_m5
+```
+
+Mã kiểm tra lịch từ 29/01/2011 đến 19/06/2016. Nhãn sales trong CSV chỉ đến
+22/05/2016 (`d_1941`). Các mốc dự báo M5 dùng ngày thật trong lịch.
+Chương trình khóa mốc đánh giá, tham số và hash dữ liệu vào
+`results_m5/protocol_locked_m5.json` trước khi huấn luyện. Dùng
+`results_m5/series_mapping.csv` để tra mã số nội bộ. Tập gồm 500 sản phẩm,
+mỗi sản phẩm lấy một cặp cửa hàng–sản phẩm. Điều kiện chọn gồm có giá tuần đầu
+và phân tầng theo danh mục, doanh số trước mốc huấn luyện. Số 0 khi đã có giá
+vẫn được giữ làm số bán quan sát. Giá tuần đầu chỉ là dấu hiệu mặt hàng có bán,
+không xác minh được tồn kho thực tế mỗi ngày.
+
+Kết quả A (Seasonal Naive 7), B (HGB120), C (LightGBM) có trong
+`results_m5/forecast_metrics.csv` và `results_m5/forecast_predictions.csv`.
+`results_m5/forecast_delta_c_minus_b.csv` ghi chênh lệch LightGBM trừ HGB120.
+Các mô hình dùng 12 đặc trưng hiện tại và các mốc 7/14/30 ngày. RMSSE được
+tính theo từng chuỗi và mỗi mốc rồi lấy trung bình không trọng số, bỏ chuỗi
+có mẫu số bằng 0. Cột `rmsse_origin_series_n` ghi số quan sát được tính.
+Đây là thước đo của thử nghiệm tập con. MVP chỉ đánh giá dự báo.
+
+Mô hình được lưu trong `models_m5/`. Mỗi lần chạy cần hai thư mục
+`models_m5/` và `results_m5/` chưa tồn tại. Chuyển các thư mục của lần chạy
+trước sang vị trí lưu riêng để chạy lại.

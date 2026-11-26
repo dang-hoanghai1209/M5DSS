@@ -2,3 +2,6 @@
 __pycache__/
 runtime/
 *.pyc
+/data_m5/
+/models_m5/
+/results_m5/

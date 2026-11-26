@@ -9,3 +9,6 @@ runtime/
 /results_m5_steps_4_6_v1/forecast_predictions.csv
 /results_m5_steps_4_6_v1/simulation_history.csv
 /results_m5_steps_4_6_v1/execution.log
+/reports_integration/**/*.log
+/reports_integration/**/browser/*.png
+/reports_integration/**/failed_*/

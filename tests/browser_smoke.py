@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
-    results=[];output=ROOT/'reports_refinement'/'browser';output.mkdir(parents=True,exist_ok=True)
+    results=[];output=Path(os.environ.get('DSS_BROWSER_OUTPUT',str(ROOT/'reports_refinement'/'browser')));output.mkdir(parents=True,exist_ok=True)
     with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
     with tempfile.TemporaryDirectory() as temp:
         env=dict(os.environ,DSS_DB_PATH=str(Path(temp)/'smoke.sqlite'),OMP_NUM_THREADS='4')

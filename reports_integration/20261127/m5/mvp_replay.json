@@ -1,0 +1,29 @@
+{
+  "protocol_version": "m5-mvp-1",
+  "data_sha256": {
+    "sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+    "calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+    "sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef"
+  },
+  "mapping_sha256": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+  "series_count": 500,
+  "column_order_matches_model": true,
+  "origins_and_horizons_match": true,
+  "actuals_match_raw_sales": true,
+  "prediction_replay_max_abs_diff": {
+    "A": 0.0,
+    "B": 7.105427357601002e-15,
+    "C": 7.105427357601002e-15
+  },
+  "artifact_sha256": {
+    "results/protocol_locked_m5.json": "3ed8fec4ffb63d3cebabb89873d96f3521762f2a3504c3a8a770b4357b8112d2",
+    "results/series_mapping.csv": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+    "results/forecast_metrics.csv": "0c6a879c94813b3ba64b6c5f345dcdda25ef02767f4b53d5c1e85c4eddaa6cf7",
+    "results/forecast_predictions.csv": "4ab355bbe3329e1495ea99794ce96a79294e16f3b5437d48099d8df5f4c8f21a",
+    "models/hgb120.joblib": "d5dbb60eaa90eb4d54bf8d21973609a1de8501fa7e0e06a54d41c0453da531aa",
+    "models/lightgbm.joblib": "f6daa535b859d61212975e67bacae9354d3b5c2f73dcf0bdb38a6f2487ebea00",
+    "models/metadata.json": "0f2d923ee643a92d7e15d08d672cd20cc07ab7c3f48fae7333f772f72b60900e",
+    "models/sigma.npy": "210cddd7e41bf6682b639b52f72c395dbdc0c2024279e485c6ccf82374c9a851"
+  },
+  "mvp_results_unchanged": true
+}

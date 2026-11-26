@@ -56,33 +56,67 @@ def main():
                         page.get_by_text('Thêm đơn hàng đang về',exact=True).click()
                         search_select('Cửa hàng của đơn',10)
                         search_select('Mặt hàng của đơn',50)
-                    if name=='plan':
-                        page.get_by_role('button',name='Tính phương án nhập hàng',exact=True).click();idle()
-                        expect(page.get_by_text('Before/after dùng đúng quantity thực cấp. Thiếu trước ETA, capacity_gap và unallocated là ba khái niệm riêng.',exact=True)).to_be_visible()
-                        page.get_by_text('2. Kết quả toàn chuỗi theo lượng thực cấp',exact=True).scroll_into_view_if_needed()
-                        page.screenshot(path=str(output/'plan_summary.png'),full_page=True)
-                        page.get_by_text('Giải thích từng mặt hàng và công thức',exact=True).click()
-                        expect(page.get_by_text('Cửa hàng / mặt hàng',exact=True)).to_be_visible()
+                    if name == 'plan':
+                        main = page.locator('[data-testid="stMain"]')
+                        main.evaluate('(element) => element.scrollTop = 0')
+                        page.screenshot(path=str(output / 'plan_initial.png'))
+                        page.get_by_role('button', name='Tính phương án nhập hàng', exact=True).click()
                         idle()
-                    page.screenshot(path=str(output/f'{name}.png'),full_page=True)
+                        expect(page.get_by_role('heading', name='Kết quả toàn chuỗi')).to_be_visible()
+                        expect(page.get_by_text('Thiếu dự kiến sau ngày nhận hàng', exact=True)).to_be_visible()
+                        expect(page.get_by_text('Đang xem 1/500 cặp.', exact=False)).to_be_visible()
+                        expect(page.get_by_role('button', name='Stop', exact=True)).to_be_hidden()
+                        main.evaluate('(element) => element.scrollTop = 0')
+                        page.screenshot(path=str(output / 'plan_summary.png'))
+                    if name != 'plan':
+                        page.screenshot(path=str(output/f'{name}.png'),full_page=True)
                     results.append({'flow':name,'result':'PASS'})
-                page.get_by_label('Ngân sách chung / kỳ (VND)',exact=True).fill('100000000')
-                page.get_by_label('Ngân sách chung / kỳ (VND)',exact=True).press('Enter');idle()
-                expect(page.get_by_role('button',name='Xuất toàn bộ kế hoạch',exact=True)).to_be_disabled()
-                expect(page.get_by_role('button',name='Xác nhận kế hoạch vào đơn chờ cục bộ',exact=True)).to_be_disabled()
+
+                def download_csv(label):
+                    with page.expect_download() as downloaded:
+                        page.get_by_role('button',name=label,exact=True).click()
+                    return pd.read_csv(downloaded.value.path())
+
+                filtered = download_csv('Xuất đề xuất đang xem')
+                frame = download_csv('Xuất toàn bộ kế hoạch')
+                assert filtered[['store','item']].values.tolist() == [[10, 50]]
+                assert frame.run_id.nunique() == 1 and len(frame) == 500
+                assert len(frame[['store','item']].drop_duplicates()) == 500
+                assert filtered.run_id.iloc[0] == frame.run_id.iloc[0]
+                approver = page.get_by_label('Người phê duyệt', exact=True)
+                approver.fill('Quản lý demo')
+                approver.press('Enter')
+                idle()
+                page.get_by_role('heading', name='Chi tiết theo cửa hàng và mặt hàng').evaluate(
+                    '(element) => element.scrollIntoView({block: "start"})')
+                page.screenshot(path=str(output / 'plan.png'))
+                results.append({'flow':'filtered_pair_10_50_export_full_plan_500_rows','result':'PASS'})
+
+                settings = page.locator('details').filter(
+                    has=page.get_by_text('Thiết lập phương án', exact=True))
+                if settings.get_attribute('open') is None:
+                    settings.locator('summary').click()
+                budget = page.get_by_label('Ngân sách chung / kỳ (VND)', exact=True)
+                budget.fill('100000000')
+                budget.press('Enter')
+                idle()
+                expect(page.get_by_text('Kết quả đã cũ.', exact=False)).to_be_visible()
+                for label in ('Xuất đề xuất đang xem', 'Xuất toàn bộ kế hoạch',
+                              'Xác nhận kế hoạch vào đơn chờ cục bộ'):
+                    expect(page.get_by_role('button', name=label, exact=True)).to_be_disabled()
+                main.evaluate('(element) => element.scrollTop = 0')
+                page.screenshot(path=str(output / 'plan_stale.png'))
                 results.append({'flow':'reactive_configuration_invalidates_export_approval','result':'PASS'})
+
                 page.get_by_role('button',name='Tính phương án nhập hàng',exact=True).click();idle()
-                with page.expect_download() as downloaded:
-                    page.get_by_role('button',name='Xuất toàn bộ kế hoạch',exact=True).click()
-                frame=pd.read_csv(downloaded.value.path())
-                assert frame.run_id.nunique()==1 and len(frame)==500
-                assert frame.budget_total.eq(100000000).all()
+                frame = download_csv('Xuất toàn bộ kế hoạch')
+                assert len(frame) == 500 and frame.budget_total.eq(100000000).all()
                 assert frame.release_version.eq('trajectory-1.1').all()
                 assert frame.result_schema_version.eq('trajectory-results-2').all()
                 assert frame.safety_increment.eq(0).all()
                 assert frame.purchase_cost.sum()+frame.order_fee.sum()<=100000000+.01
-                results.append({'flow':'filtered_pair_10_50_export_full_plan_500_rows','result':'PASS'})
                 page.get_by_role('button',name='Xác nhận kế hoạch vào đơn chờ cục bộ',exact=True).click();idle()
+                expect(page.get_by_text('Đã duyệt và tạo', exact=False)).to_be_visible()
                 expect(page.get_by_role('button',name='Xác nhận kế hoạch vào đơn chờ cục bộ',exact=True)).to_be_disabled()
                 results.append({'flow':'approve_once_and_invalidate','result':'PASS'})
                 page.get_by_text('Mô phỏng kịch bản',exact=True).first.click();idle()

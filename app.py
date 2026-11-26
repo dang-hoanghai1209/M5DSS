@@ -15,7 +15,7 @@ from src.simulation import compare
 from src.provenance import capture
 from src.uncertainty import load_scenarios
 from src.decision import decide,default_policy,ResidualProvider,signature
-from src.versions import RELEASE_VERSION,metadata as version_metadata
+from src.versions import metadata as version_metadata
 
 PROTOCOL_PATH=ROOT/'results_trajectory/development_selection.json'
 SELECTED_ALLOCATION=json.loads(PROTOCOL_PATH.read_text(encoding='utf-8'))['selected_allocation'] if PROTOCOL_PATH.exists() else 'Cân đối'
@@ -95,8 +95,9 @@ def commit_policy(cfg,prefix=''):
 def settings_form(default_budget):
     # Reactive controls invalidate old exports/approval immediately, not only
     # after a batched Streamlit form submission.
-    cfg=policy_fields(budget_default=default_budget)
-    submit=st.button('Tính phương án nhập hàng',type='primary')
+    with st.expander('Thiết lập phương án'):
+        cfg = policy_fields(budget_default=default_budget)
+    submit = st.button('Tính phương án nhập hàng', type='primary')
     if submit:commit_policy(cfg)
     return cfg,submit
 
@@ -119,9 +120,10 @@ with st.sidebar:
 origin=pd.Timestamp(origin);day=origin.strftime('%Y-%m-%d');repo.seed(wide,day)
 revision=repo.rev(day);inventory=repo.inventory(day);orders=repo.orders(day)
 cat=catalog(wide,origin);budget_default=default_budget(wide,origin)
-st.caption('ĐỒ ÁN HỆ HỖ TRỢ QUYẾT ĐỊNH  /  STORE ITEM DEMAND')
-st.title(page)
-st.caption(f'Ngày đánh giá {origin.strftime("%d/%m/%Y")} · 10 cửa hàng · 50 mặt hàng · Mô hình {service.metadata["model_version"]}')
+if page != 'Đề xuất nhập hàng':
+    st.caption('ĐỒ ÁN HỆ HỖ TRỢ QUYẾT ĐỊNH  /  STORE ITEM DEMAND')
+    st.title(page)
+    st.caption(f'Ngày đánh giá {origin.strftime("%d/%m/%Y")} · 10 cửa hàng · 50 mặt hàng · Mô hình {service.metadata["model_version"]}')
 selected=filter_rows(frame,store,item)
 past=selected[selected.date<origin]
 
@@ -387,107 +389,184 @@ elif page=='Tồn kho và đơn chờ':
     st.caption('Chỉ nhận đơn đến hạn; trạng thái chuyển một lần để tránh cộng tồn hai lần.')
 
 elif page=='Đề xuất nhập hàng':
-    st.info('Mỗi ngày đánh giá là một phiên ra quyết định độc lập, được coi là ngày đến kỳ xem xét. Không chuyển tồn hoặc ngân sách tự động giữa các snapshot. Mô phỏng mới là luồng vận hành liên tục.')
-    st.markdown('#### 1. Giả định và cấu hình quyết định')
-    with st.container(border=True):
-        st.caption(f'Phương pháp mặc định được chọn trên dữ liệu phát triển: {SELECTED_ALLOCATION}.')
-        st.caption('Ngân sách tính chung 500 cặp hàng–cửa hàng. Bộ lọc bên trái chỉ thay đổi phần xem và xuất, không thay đổi phạm vi phân bổ.')
-        cfg,submit=settings_form(budget_default)
-        spent_before=repo.budget_spent(day)
-        a,b,c,d=st.columns(4)
-        a.metric('Lead',f'{cfg.lead} ngày')
-        b.metric('Review',f'{cfg.review} ngày')
-        c.metric('Ngân sách kỳ',money(cfg.budget))
-        d.metric('Hệ số nhu cầu',f'{cfg.demand_factor:.1f}×')
-        st.caption(f'Đã duyệt trong snapshot này: {money(spent_before)}. Ngân sách nhập là hạn mức tổng, không phải khoản cấp thêm.')
-        sig=signature(cfg,service.metadata,provider)
-        st.caption(f'Release {RELEASE_VERSION}; policy quỹ đạo; model HGB120 / {service.metadata["model_version"]}; safety mặc định none do thiết kế. Allocation mặc định từ Q2 V1–V2, không chứng minh V1 tốt hơn V0.')
-        with st.expander('Cấu hình mặc định và nguồn lựa chọn'):st.json(default_policy(ROOT,service.metadata))
-    if submit:
-        try:
-            cfg.validate()
-            if cfg.budget<spent_before:raise ValueError('Hạn mức mới thấp hơn số đã duyệt. Không thể hoàn lại ngân sách đã dùng.')
-            available_cfg=replace(cfg,budget=cfg.budget-spent_before)
-            with st.spinner('Đang dự báo và lập kế hoạch…'):
-                result,info=decide(service,origin,inventory,orders,available_cfg,scenario_provider=provider)
-                pred=info['prediction_input'];scenarios=info['scenario_set']
-            provenance=capture(wide,origin,pred,service.sigma,inventory,orders,available_cfg,service.metadata,scenarios,decision_metadata=info)
-            run=repo.save_run(day,revision,{**asdict(available_cfg),'budget_total':cfg.budget,'budget_spent_before':spent_before,'model_version':service.metadata['model_version'],'provenance':provenance,'versions':provenance['versions']},result)
-            result['run_id']=run;result['origin']=day
-            result['model_version']=service.metadata['model_version'];result['policy_version']='trajectory-1'
-            result['budget_total']=cfg.budget;result['budget_available']=available_cfg.budget
-            st.session_state['last_plan']={'origin':day,'revision':revision,'signature':sig,'result':result,'info':info,'run':run}
-        except ValueError as e:st.error(str(e))
-    saved=st.session_state.get('last_plan')
-    if saved and saved['origin']==day:
-        stale=(saved['revision']!=repo.rev(day) or saved['signature']!=sig or saved.get('rejected',False))
-        if stale:st.warning('Kết quả đã cũ do dữ liệu/tham số thay đổi. Nhấn Tính phương án để cập nhật.')
-        result=saved['result'];info=saved['info']
-        st.markdown('#### 2. Kết quả toàn chuỗi theo lượng thực cấp')
-        if result.reason_codes.str.contains('UNCERTAINTY_FALLBACK').any():st.warning('Residual không khả dụng/không đủ điều kiện tại Origin này: đã dùng legacy quantity margin chưa hiệu chỉnh, không phải residual-path.')
-        with st.expander('Cấu hình thực sự dùng cho đề xuất'):st.json({'settings':info['effective_settings'],'model_version':info['model_version'],'calibration_version':info['calibration_version'],'result_schema_version':info['result_schema_version'],'budget_total':cfg.budget,'budget_available':info['effective_settings']['budget']})
-        a,b,c,d=st.columns(4)
-        a.metric('Cảnh báo cao',n((result.alert=='Cao').sum()))
-        b.metric('Lượng đề xuất toàn chuỗi',n(result.quantity.sum()))
-        c.metric('Mua hàng + phí đặt',money(info['spent']))
-        d.metric('Ngân sách còn',money(info['remaining']))
-        a,b,c,d=st.columns(4)
-        a.metric('Thiếu trước ETA',n(result.lost_before_lead.sum()),help='Không thể được đơn mới bù vì xảy ra trước ngày nhận dự kiến.')
-        b.metric('Thiếu sau ETA · trước cấp',n(result.lost_after_lead_before.sum()))
-        c.metric('Thiếu sau ETA · sau cấp',n(result.lost_after_lead_after.sum()),delta=f'-{n(result.lost_reduction.sum())} đơn vị',delta_color='inverse')
-        d.metric('Giảm thiếu nhờ lượng thực cấp',n(result.lost_reduction.sum()),help='Chênh lệch before–after dùng quantity thực tế được allocator cấp.')
-        a,b,c=st.columns(3)
-        a.metric('Lượng thực cấp',n(result.quantity.sum()))
-        b.metric('Vượt giới hạn lượng đặt',n(result.capacity_gap.sum()),help='need − requested; do capacity, không phải do ngân sách.')
-        c.metric('Phần chưa cấp',n(result.unallocated.sum()),help='requested − quantity; không tự động đồng nghĩa thiếu ngân sách.')
-        budget_limited=result.reason_codes.fillna('').str.contains('BUDGET_LIMIT')
-        if budget_limited.any():
-            st.warning(f'Engine ghi nhận BUDGET_LIMIT ở {n(budget_limited.sum())} cặp; ghi chú thiếu ngân sách chỉ áp dụng cho các dòng này.')
-        elif result.unallocated.sum()>0:
-            st.info('Có phần chưa cấp nhưng engine không gắn BUDGET_LIMIT; xem reason từng dòng trước khi kết luận nguyên nhân.')
-        st.caption('Before/after dùng đúng quantity thực cấp. Thiếu trước ETA, capacity_gap và unallocated là ba khái niệm riêng.')
-        st.markdown('#### 3. Chi tiết theo bộ lọc hiển thị')
-        x=filter_rows(result,store,item)
-        alert=st.multiselect('Lọc mức cảnh báo',['Cao','Trung bình','Thấp'],default=['Cao','Trung bình','Thấp'])
-        x=x[x.alert.isin(alert)].sort_values(['priority','need'],ascending=False)
-        st.caption('Quỹ đạo lost sales; nhận hàng trước nhu cầu. Unfunded là yêu cầu chưa cấp, không mặc định chỉ do ngân sách. Thấp không phải cam kết hết rủi ro thực tế. Dự báo vẫn là HGB120; z chỉ dùng trong legacy_margin.')
-        columns=['store','item','alert','alert_pre_lead','alert_post_plan','on_hand','on_order','service_need','safety_increment','need','requested','quantity','capacity_gap','unallocated','lost_before_lead','lost_after_lead_before','lost_after_lead_after','lost_reduction','end_inventory_before','end_inventory_after','first_shortage_before','first_shortage_after','reason']
-        show_table(x[columns])
-        st.download_button('Xuất đề xuất đang xem',csv_bytes(x),f'de_xuat_dang_xem_{day}.csv','text/csv',disabled=stale)
-        st.download_button('Xuất toàn bộ kế hoạch',csv_bytes(result),f'ke_hoach_toan_chuoi_{day}.csv','text/csv',disabled=stale)
-        st.caption('Xác nhận bên dưới tạo đơn chờ cho TOÀN BỘ kế hoạch, không chỉ các dòng đang lọc. Không gửi đơn đến nhà cung cấp.')
-        actor=st.text_input('Người phê duyệt',value='Đặng Hoàng Hải',key='approver')
-        note=st.text_input('Lý do quyết định',value='Đã xem cảnh báo và giới hạn ngân sách',key='approval_note')
-        if st.button('Xác nhận kế hoạch vào đơn chờ cục bộ',type='primary',disabled=stale or result.quantity.sum()==0):
+    with st.container(key='replenishment'):
+        st.html(ROOT / 'assets/replenishment.css')
+        st.html(f'''
+            <header class="plan-hero">
+                <div class="plan-context">
+                    <span>Ngày đánh giá {origin:%d/%m/%Y}</span>
+                    <span>{n(wide.shape[1])} cặp cửa hàng–mặt hàng</span>
+                </div>
+                <h1>Đề xuất nhập hàng</h1>
+                <p>Xem mặt hàng có nguy cơ thiếu, tác động của lượng thực cấp và chi phí trước khi duyệt.</p>
+            </header>
+        ''')
+        status = st.container()
+        overview = st.container()
+        cfg, submit = settings_form(budget_default)
+        spent_before = repo.budget_spent(day)
+        sig = signature(cfg, service.metadata, provider)
+        st.caption(
+            f'Giao sau {cfg.lead} ngày · Xem xét mỗi {cfg.review} ngày · Hạn mức {money(cfg.budget)} '
+            f'· Đã duyệt {money(spent_before)} trong ngày đánh giá này.'
+        )
+        st.caption(
+            'Tồn kho và ngân sách được quản lý theo từng ngày đánh giá.'
+        )
+        if submit:
             try:
-                count=repo.approve(saved['run'],actor,note)
-                st.success(f'Đã tạo {count} dòng đơn chờ. Không có giao dịch mua hàng thực tế.');st.rerun()
+                cfg.validate()
+                if cfg.budget<spent_before:raise ValueError('Hạn mức mới thấp hơn số đã duyệt. Không thể hoàn lại ngân sách đã dùng.')
+                available_cfg=replace(cfg,budget=cfg.budget-spent_before)
+                with st.spinner('Đang dự báo và lập kế hoạch…'):
+                    result,info=decide(service,origin,inventory,orders,available_cfg,scenario_provider=provider)
+                    pred=info['prediction_input'];scenarios=info['scenario_set']
+                provenance=capture(wide,origin,pred,service.sigma,inventory,orders,available_cfg,service.metadata,scenarios,decision_metadata=info)
+                run=repo.save_run(day,revision,{**asdict(available_cfg),'budget_total':cfg.budget,'budget_spent_before':spent_before,'model_version':service.metadata['model_version'],'provenance':provenance,'versions':provenance['versions']},result)
+                result['run_id']=run;result['origin']=day
+                result['model_version']=service.metadata['model_version'];result['policy_version']='trajectory-1'
+                result['budget_total']=cfg.budget;result['budget_available']=available_cfg.budget
+                st.session_state['last_plan']={'origin':day,'revision':revision,'signature':sig,'result':result,'info':info,'run':run}
             except ValueError as e:st.error(str(e))
-        if st.button('Từ chối phương án',disabled=stale):
-            try:
-                repo.reject(saved['run'],actor,note);saved['rejected']=True;st.rerun()
-            except ValueError as e:st.error(str(e))
-        with st.expander('Giải thích từng mặt hàng và công thức'):
-            st.latex(r'q_{service}=\left\lceil\sum_{k=L}^{H-1} lost_k(q=0)\right\rceil')
-            st.caption('Phản thực tế: giảm penalty thiếu sau ETA trừ tăng holding và phí mở dòng, trên cùng các kịch bản. Tiền mua là ràng buộc tiền mặt; không phải lợi nhuận. Không có b/lambda tồn cuối kỳ. Cân đối/rủi ro dùng need mới; Lợi ích biên giữ heuristic legacy để đối chiếu. Các trường legacy_*, rop/target/safety_stock chỉ là chẩn đoán công thức cũ, không điều khiển need mới. first_shortage và projected_stock là alias BEFORE.')
-            if len(x):
-                keys=[f'{int(r.store)} / {int(r.item)}' for r in x.itertuples()]
-                choice=st.selectbox('Cửa hàng / mặt hàng',keys)
-                detail=x.iloc[keys.index(choice)]
-                st.write(detail['reason'])
-                j=list(wide.columns).index((int(detail['store']),int(detail['item'])))
-                used=info['effective_settings']
-                H=used['lead']+used['review']
-                path=pd.DataFrame({'date':pd.date_range(day,periods=H),'Trước':info['projected_stock_before'][:H,j],'Sau':info['projected_stock_after'][:H,j]}).melt('date',var_name='Phương án',value_name='Tồn cuối ngày')
-                st.altair_chart(line_chart(path,'date:T','Tồn cuối ngày:Q','Phương án:N'),use_container_width=True)
-                show_table(detail[columns].to_frame('Giá trị').astype(str).reset_index())
-                with st.expander('Chẩn đoán công thức legacy không điều khiển need mới'):
-                    diagnostics=[k for k in detail.index if k.startswith('legacy_') or k in ['rop','target','safety_stock','latest_order','avoidable_shortage']]
-                    show_table(detail[diagnostics].to_frame('Chẩn đoán').astype(str).reset_index())
-    else:
-        st.info('Nhấn Tính phương án để tạo một kế hoạch có dữ liệu và tham số được lưu theo phiên bản.')
-    with st.expander('Lịch sử kế hoạch và nhật ký'):
-        show_table(repo.runs());show_table(repo.log())
+
+        saved = st.session_state.get('last_plan')
+        if saved and saved['origin'] == day:
+            result, info = saved['result'], saved['info']
+            stale = (
+                saved['revision'] != repo.rev(day)
+                or saved['signature'] != sig
+                or saved.get('rejected', False)
+            )
+            with status:
+                if 'approved_count' in saved:
+                    st.success(f'Đã duyệt và tạo {n(saved["approved_count"])} dòng đơn chờ cục bộ.')
+                elif saved.get('rejected', False):
+                    st.info('Phương án đã bị từ chối. Tính phương án mới để tiếp tục.')
+                elif stale:
+                    st.warning('Kết quả đã cũ. Tính lại phương án để mở xuất CSV và duyệt.')
+                if result.reason_codes.str.contains('UNCERTAINTY_FALLBACK').any():
+                    st.warning('Residual không đủ điều kiện tại ngày đánh giá. Phương án đã dùng dự phòng legacy chưa hiệu chỉnh.')
+            with overview:
+                st.subheader('Kết quả toàn chuỗi')
+                a, b, c, d = st.columns(4)
+                a.metric('Cặp cảnh báo cao', n((result.alert == 'Cao').sum()))
+                b.metric('Lượng thực cấp', f'{n(result.quantity.sum())} đơn vị')
+                c.metric('Tiền mua và phí', money(info['spent']))
+                d.metric('Còn lại sau phân bổ', money(info['remaining']))
+                impact, limits = st.columns([3, 2], gap='medium')
+                with impact, st.container(border=True):
+                    st.markdown('**Thiếu dự kiến sau ngày nhận hàng**')
+                    st.html(f'''
+                        <div class="plan-comparison">
+                            <div class="plan-shortage">
+                                <span>Trước bổ sung</span>
+                                <strong>{n(result.lost_after_lead_before.sum())}</strong>
+                                <small>đơn vị</small>
+                            </div>
+                            <div class="plan-shortage plan-shortage--after">
+                                <span>Sau bổ sung</span>
+                                <strong>{n(result.lost_after_lead_after.sum())}</strong>
+                                <small>đơn vị</small>
+                            </div>
+                        </div>
+                    ''')
+                    st.caption(f'Giảm {n(result.lost_reduction.sum())} đơn vị thiếu nhờ lượng thực cấp.')
+                    st.caption(
+                        f'Trước ngày nhận hàng (ETA): {n(result.lost_before_lead.sum())} đơn vị thiếu. '
+                        'Đơn mới chưa thể bù phần này.'
+                    )
+                with limits, st.container(border=True):
+                    st.markdown('**Giới hạn bổ sung**')
+                    a, b = st.columns(2)
+                    a.metric('Vượt giới hạn lượng đặt', n(result.capacity_gap.sum()),
+                             help='Lượng cần trừ lượng đủ điều kiện đặt (need − requested).')
+                    b.metric('Phần chưa cấp', n(result.unallocated.sum()),
+                             help='Lượng đủ điều kiện đặt trừ lượng thực cấp (requested − quantity).')
+                    budget_limited = result.reason_codes.fillna('').str.contains('BUDGET_LIMIT')
+                    if budget_limited.any():
+                        st.warning(f'{n(budget_limited.sum())} cặp bị giới hạn bởi ngân sách (BUDGET_LIMIT).')
+                    elif result.unallocated.sum() > 0:
+                        st.caption('Xem lý do từng dòng để biết nguyên nhân chưa cấp.')
+                with st.expander('Cấu hình đã dùng để tính phương án'):
+                    st.json({
+                        'settings': info['effective_settings'],
+                        'model_version': info['model_version'],
+                        'calibration_version': info['calibration_version'],
+                        'result_schema_version': info['result_schema_version'],
+                        'budget_total': result['budget_total'].iloc[0],
+                        'budget_available': info['effective_settings']['budget'],
+                    })
+
+            st.subheader('Chi tiết theo cửa hàng và mặt hàng')
+            x = filter_rows(result, store, item)
+            alert = st.multiselect('Lọc mức cảnh báo', ['Cao','Trung bình','Thấp'], default=['Cao','Trung bình','Thấp'])
+            x = x[x.alert.isin(alert)].sort_values(['priority', 'need'], ascending=False)
+            st.caption(f'Đang xem {n(len(x))}/{n(len(result))} cặp. Các bộ lọc chỉ thay đổi bảng và CSV đang xem.')
+            columns = ['store','item','alert','alert_pre_lead','alert_post_plan','on_hand','on_order',
+                       'service_need','safety_increment','need','requested','quantity','capacity_gap',
+                       'unallocated','lost_before_lead','lost_after_lead_before','lost_after_lead_after',
+                       'lost_reduction','end_inventory_before','end_inventory_after',
+                       'first_shortage_before','first_shortage_after','reason']
+            labels = {
+                'store': 'Cửa hàng', 'item': 'Mặt hàng', 'alert': 'Cảnh báo', 'on_hand': 'Tồn hiện tại',
+                'need': 'Tổng lượng cần', 'quantity': 'Thực cấp', 'reason': 'Lý do',
+            }
+            st.dataframe(
+                x[columns], hide_index=True, width='stretch',
+                column_order=('store', 'item', 'alert', 'on_hand', 'need', 'quantity', 'reason'),
+                column_config=labels,
+            )
+            a, b = st.columns(2)
+            a.download_button('Xuất đề xuất đang xem', csv_bytes(x), f'de_xuat_dang_xem_{day}.csv',
+                              'text/csv', disabled=stale)
+            b.download_button('Xuất toàn bộ kế hoạch', csv_bytes(result), f'ke_hoach_toan_chuoi_{day}.csv',
+                              'text/csv', disabled=stale)
+            with st.expander('Giải thích từng mặt hàng và công thức'):
+                st.latex(r'q_{service}=\left\lceil\sum_{k=L}^{H-1} lost_k(q=0)\right\rceil')
+                st.caption('Phản thực tế: giảm penalty thiếu sau ETA trừ tăng holding và phí mở dòng, trên cùng các kịch bản. Tiền mua là ràng buộc tiền mặt; không phải lợi nhuận. Không có b/lambda tồn cuối kỳ. Cân đối/rủi ro dùng need mới; Lợi ích biên giữ heuristic legacy để đối chiếu. Các trường legacy_*, rop/target/safety_stock chỉ là chẩn đoán công thức cũ, không điều khiển need mới. first_shortage và projected_stock là alias BEFORE.')
+                if len(x):
+                    keys=[f'{int(r.store)} / {int(r.item)}' for r in x.itertuples()]
+                    choice=st.selectbox('Cửa hàng / mặt hàng',keys)
+                    detail=x.iloc[keys.index(choice)]
+                    st.write(detail['reason'])
+                    j=list(wide.columns).index((int(detail['store']),int(detail['item'])))
+                    used=info['effective_settings']
+                    H=used['lead']+used['review']
+                    path=pd.DataFrame({'date':pd.date_range(day,periods=H),'Trước':info['projected_stock_before'][:H,j],'Sau':info['projected_stock_after'][:H,j]}).melt('date',var_name='Phương án',value_name='Tồn cuối ngày')
+                    st.altair_chart(line_chart(path,'date:T','Tồn cuối ngày:Q','Phương án:N'),use_container_width=True)
+                    show_table(detail[columns].to_frame('Giá trị').astype(str).reset_index())
+                    with st.expander('Chẩn đoán công thức legacy không điều khiển need mới'):
+                        diagnostics=[k for k in detail.index if k.startswith('legacy_') or k in ['rop','target','safety_stock','latest_order','avoidable_shortage']]
+                        show_table(detail[diagnostics].to_frame('Chẩn đoán').astype(str).reset_index())
+            with st.container(border=True):
+                st.subheader('Duyệt kế hoạch')
+                st.caption('Xác nhận tạo đơn chờ cục bộ cho toàn bộ kế hoạch, kể cả các dòng ngoài bộ lọc.')
+                a, b = st.columns(2)
+                actor = a.text_input('Người phê duyệt', value='Đặng Hoàng Hải', key='approver')
+                note = b.text_input('Lý do quyết định', value='Đã xem cảnh báo và giới hạn ngân sách',
+                                    key='approval_note')
+                accept, reject = st.columns([2, 1])
+                if accept.button('Xác nhận kế hoạch vào đơn chờ cục bộ', type='primary',
+                                 disabled=stale or result.quantity.sum()==0):
+                    try:
+                        saved['approved_count'] = repo.approve(saved['run'], actor, note)
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+                if reject.button('Từ chối phương án', disabled=stale):
+                    try:
+                        repo.reject(saved['run'],actor,note)
+                        saved['rejected'] = True
+                        st.rerun()
+                    except ValueError as e:
+                        st.error(str(e))
+        else:
+            st.info('Chọn thiết lập rồi tính phương án để xem rủi ro thiếu hàng và lượng đề xuất.')
+        with st.expander('Nguồn cấu hình mặc định'):
+            st.json(default_policy(ROOT, service.metadata))
+        with st.expander('Lịch sử kế hoạch và nhật ký'):
+            show_table(repo.runs())
+            show_table(repo.log())
 
 elif page=='Mô phỏng kịch bản':
     st.markdown('So sánh **nhập cố định** và **DSS** với cùng nhu cầu, tồn khởi tạo, ngân sách và chi phí. Không dùng snapshot chỉnh sửa ở màn hình tồn kho; mô phỏng tự khởi tạo 14 ngày bán trung bình của năm trước kỳ. Fixed dùng lượng R ngày trung bình năm trước, với R từ cấu hình bên dưới. Giá/capacity giữ giả định nghiên cứu gốc; policy DSS là quỹ đạo.')

@@ -103,10 +103,11 @@ class UiTests(unittest.TestCase):
         total_quantity=saved['result'].quantity.sum()
         self.assertEqual(len(saved['result']),500)
         self.assertTrue(saved['result'].reason_codes.str.contains('BUDGET_LIMIT').any())
-        self.assertTrue(any('Engine ghi nhận BUDGET_LIMIT' in x.value for x in self.at.warning))
-        labels={x.label for x in self.at.metric}
-        self.assertTrue({'Thiếu trước ETA','Thiếu sau ETA · trước cấp','Thiếu sau ETA · sau cấp',
-                         'Giảm thiếu nhờ lượng thực cấp','Vượt giới hạn lượng đặt','Phần chưa cấp'}.issubset(labels))
+        limited = saved['result'].reason_codes.str.contains('BUDGET_LIMIT').sum()
+        self.assertTrue(any(f'{limited} cặp bị giới hạn bởi ngân sách' in x.value for x in self.at.warning))
+        labels = {x.label for x in self.at.metric}
+        self.assertTrue({'Lượng thực cấp', 'Vượt giới hạn lượng đặt', 'Phần chưa cấp'}.issubset(labels))
+        self.assertTrue(any('đơn vị thiếu nhờ lượng thực cấp' in x.value for x in self.at.caption))
 
         self.at.selectbox(key='store').set_value(10)
         self.at.selectbox(key='item').set_value(50).run()
@@ -121,7 +122,14 @@ class UiTests(unittest.TestCase):
         self.assertIn('last_plan',self.at.session_state)
         saved=self.at.session_state['last_plan']
         self.assertTrue((saved['result'].quantity>=0).all())
-        self.at.number_input(key='budget').set_value(0.)
+        self.at.number_input(key='budget').set_value(0.).run()
+        self.assertEqual(self.at.session_state['last_plan']['run'], saved['run'])
+        downloads = self.at.get('download_button')
+        self.assertEqual(len(downloads), 2)
+        self.assertTrue(all(control.disabled for control in downloads))
+        approve = next(button for button in self.at.button
+                       if button.label == 'Xác nhận kế hoạch vào đơn chờ cục bộ')
+        self.assertTrue(approve.disabled)
         self.at.button[0].click().run()
         self.assertEqual(self.at.session_state['last_plan']['result'].quantity.sum(),0)
         # Changing origin must hide the previous date's proposal.

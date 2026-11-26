@@ -130,3 +130,9 @@ có mẫu số bằng 0. Cột `rmsse_origin_series_n` ghi số quan sát đư�
 Mô hình được lưu trong `models_m5/`. Mỗi lần chạy cần hai thư mục
 `models_m5/` và `results_m5/` chưa tồn tại. Chuyển các thư mục của lần chạy
 trước sang vị trí lưu riêng để chạy lại.
+
+Các bước 4-6 (D/E dùng giá-sự kiện, mô phỏng A-E và Fixed, kiểm thử rò rỉ/cân
+bằng) được mô tả trong [M5_STEPS_4_6.md](M5_STEPS_4_6.md). Runner mới chỉ đọc
+artifact MVP và ghi vào `models_m5_steps_4_6_v1/` cùng
+`results_m5_steps_4_6_v1/`; không thay `models/`, `results/`, `models_m5/` hoặc
+`results_m5/`. Kết quả 2015 là hồi cứu đã được xem ở MVP, không phải blind test.

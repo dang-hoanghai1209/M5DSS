@@ -1,0 +1,179 @@
+{
+  "version": "m5-steps-4-6-v1",
+  "elapsed_seconds": 126.125,
+  "forecast_rows": 30,
+  "simulation_cases_completed": 96,
+  "pilot_cases_completed": 1,
+  "mvp_compatibility": {
+    "protocol_version": "m5-mvp-1",
+    "data_sha256": {
+      "sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+      "calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+      "sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef"
+    },
+    "mapping_sha256": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+    "series_count": 500,
+    "column_order_matches_model": true,
+    "origins_and_horizons_match": true,
+    "actuals_match_raw_sales": true,
+    "prediction_replay_max_abs_diff": {
+      "A": 0.0,
+      "B": 7.105427357601002e-15,
+      "C": 7.105427357601002e-15
+    },
+    "artifact_sha256": {
+      "results/protocol_locked_m5.json": "3ed8fec4ffb63d3cebabb89873d96f3521762f2a3504c3a8a770b4357b8112d2",
+      "results/series_mapping.csv": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+      "results/forecast_metrics.csv": "0c6a879c94813b3ba64b6c5f345dcdda25ef02767f4b53d5c1e85c4eddaa6cf7",
+      "results/forecast_predictions.csv": "4ab355bbe3329e1495ea99794ce96a79294e16f3b5437d48099d8df5f4c8f21a",
+      "models/hgb120.joblib": "d5dbb60eaa90eb4d54bf8d21973609a1de8501fa7e0e06a54d41c0453da531aa",
+      "models/lightgbm.joblib": "f6daa535b859d61212975e67bacae9354d3b5c2f73dcf0bdb38a6f2487ebea00",
+      "models/metadata.json": "0f2d923ee643a92d7e15d08d672cd20cc07ab7c3f48fae7333f772f72b60900e",
+      "models/sigma.npy": "210cddd7e41bf6682b639b52f72c395dbdc0c2024279e485c6ccf82374c9a851"
+    },
+    "mvp_results_unchanged": true
+  },
+  "mvp_validation_metric_replay_max_abs_diff": {
+    "MAE": 2.220446049250313e-16,
+    "RMSE": 0.0,
+    "sMAPE (%)": 0.0,
+    "bias_pred_minus_actual": 9.367506770274758e-17,
+    "mean_series_rmsse": 0.0,
+    "rmsse_origin_series_n": 0.0
+  },
+  "forecast_test_horizon_30": [
+    {
+      "variant": "A",
+      "model": "Seasonal Naive 7",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 1.2603,
+      "RMSE": 2.9681812613113774,
+      "sMAPE (%)": 79.37049322689388,
+      "bias_pred_minus_actual": -0.1046,
+      "mean_series_rmsse": 0.866995037572798,
+      "rmsse_origin_series_n": 2000
+    },
+    {
+      "variant": "B",
+      "model": "HGB120",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 1.0811753143141314,
+      "RMSE": 2.3649512518683813,
+      "sMAPE (%)": 146.75697769735174,
+      "bias_pred_minus_actual": -0.0103568363408482,
+      "mean_series_rmsse": 0.6744370536618428,
+      "rmsse_origin_series_n": 2000
+    },
+    {
+      "variant": "C",
+      "model": "LightGBM",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 1.0800494264516098,
+      "RMSE": 2.3448011259451627,
+      "sMAPE (%)": 146.70718192442837,
+      "bias_pred_minus_actual": -0.016455704164514,
+      "mean_series_rmsse": 0.6747254413965715,
+      "rmsse_origin_series_n": 2000
+    },
+    {
+      "variant": "D",
+      "model": "HGB120 + price/event",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 1.0780133572708002,
+      "RMSE": 2.354064859027116,
+      "sMAPE (%)": 146.64361800906326,
+      "bias_pred_minus_actual": 0.0009072312000331711,
+      "mean_series_rmsse": 0.6721924978516703,
+      "rmsse_origin_series_n": 2000
+    },
+    {
+      "variant": "E",
+      "model": "LightGBM + price/event",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 1.0750128607918092,
+      "RMSE": 2.300773515702664,
+      "sMAPE (%)": 146.7554406601874,
+      "bias_pred_minus_actual": -0.007853164034216754,
+      "mean_series_rmsse": 0.6725212511535738,
+      "rmsse_origin_series_n": 2000
+    }
+  ],
+  "simulation_summary": [
+    {
+      "policy": "DSS",
+      "variant": "A",
+      "cases": 16,
+      "mean_fill_rate": 0.7424428872377118,
+      "lost_units": 262976,
+      "stockout_sku_days": 82470,
+      "mean_end_inventory": 3109.75,
+      "operating_cost": 3197648963.0,
+      "cash_outflow": 11591406000.0
+    },
+    {
+      "policy": "DSS",
+      "variant": "B",
+      "cases": 16,
+      "mean_fill_rate": 0.7730261840212826,
+      "lost_units": 231613,
+      "stockout_sku_days": 70638,
+      "mean_end_inventory": 3329.5625,
+      "operating_cost": 3263638678.0,
+      "cash_outflow": 12502768000.0
+    },
+    {
+      "policy": "DSS",
+      "variant": "C",
+      "cases": 16,
+      "mean_fill_rate": 0.772564387419747,
+      "lost_units": 231948,
+      "stockout_sku_days": 70350,
+      "mean_end_inventory": 3269.3125,
+      "operating_cost": 3269472420.0,
+      "cash_outflow": 12499491000.0
+    },
+    {
+      "policy": "DSS",
+      "variant": "D",
+      "cases": 16,
+      "mean_fill_rate": 0.7684993420885964,
+      "lost_units": 236329,
+      "stockout_sku_days": 72361,
+      "mean_end_inventory": 3111.0625,
+      "operating_cost": 3289613522.0,
+      "cash_outflow": 12394713000.0
+    },
+    {
+      "policy": "DSS",
+      "variant": "E",
+      "cases": 16,
+      "mean_fill_rate": 0.7679613952108924,
+      "lost_units": 236699,
+      "stockout_sku_days": 72272,
+      "mean_end_inventory": 3100.5,
+      "operating_cost": 3294237200.0,
+      "cash_outflow": 12401244000.0
+    },
+    {
+      "policy": "Fixed",
+      "variant": "Fixed",
+      "cases": 16,
+      "mean_fill_rate": 0.7542849482677285,
+      "lost_units": 250968,
+      "stockout_sku_days": 73422,
+      "mean_end_inventory": 13085.0625,
+      "operating_cost": 3727204579.0,
+      "cash_outflow": 14960811000.0
+    }
+  ]
+}

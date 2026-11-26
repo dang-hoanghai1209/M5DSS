@@ -1,0 +1,8 @@
+{
+  "MAE": 2.220446049250313e-16,
+  "RMSE": 0.0,
+  "sMAPE (%)": 0.0,
+  "bias_pred_minus_actual": 9.367506770274758e-17,
+  "mean_series_rmsse": 0.0,
+  "rmsse_origin_series_n": 0.0
+}

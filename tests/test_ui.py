@@ -91,6 +91,29 @@ class UiTests(unittest.TestCase):
         self.assertTrue(forecast.item.eq(1).all())
         self.assertTrue(forecast.prediction.notna().all())
         self.assertTrue(forecast.actual.notna().all())
+        self.assertTrue(any('CSV giữ nguyên dữ liệu và schema hiện tại' in x.value for x in self.at.caption))
+        self.assertTrue({'MAE','RMSE','sMAPE (%)'}.issubset({x.label for x in self.at.metric}))
+
+    def test_plan_summary_uses_engine_reasons_and_filter_is_display_only(self):
+        self.go('Đề xuất nhập hàng')
+        self.at.number_input(key='budget').set_value(100000000.)
+        self.at.button[0].click().run()
+        self.assertEqual(len(self.at.exception),0,str(self.at.exception))
+        saved=self.at.session_state['last_plan']
+        total_quantity=saved['result'].quantity.sum()
+        self.assertEqual(len(saved['result']),500)
+        self.assertTrue(saved['result'].reason_codes.str.contains('BUDGET_LIMIT').any())
+        self.assertTrue(any('Engine ghi nhận BUDGET_LIMIT' in x.value for x in self.at.warning))
+        labels={x.label for x in self.at.metric}
+        self.assertTrue({'Thiếu trước ETA','Thiếu sau ETA · trước cấp','Thiếu sau ETA · sau cấp',
+                         'Giảm thiếu nhờ lượng thực cấp','Vượt giới hạn lượng đặt','Phần chưa cấp'}.issubset(labels))
+
+        self.at.selectbox(key='store').set_value(10)
+        self.at.selectbox(key='item').set_value(50).run()
+        filtered=next(x.value for x in self.at.dataframe if {'store','item','alert'}.issubset(x.value.columns))
+        self.assertEqual(filtered[['store','item']].astype(int).values.tolist(),[[10,50]])
+        self.assertEqual(len(self.at.session_state['last_plan']['result']),500)
+        self.assertEqual(self.at.session_state['last_plan']['result'].quantity.sum(),total_quantity)
     def test_plan_and_invalidation(self):
         self.go('Đề xuất nhập hàng')
         self.at.button[0].click().run()
@@ -132,6 +155,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(len(forecast),14)
         self.assertTrue(forecast.prediction.notna().all())
         self.assertTrue(forecast.actual.isna().all())
+        self.assertTrue({'MAE','RMSE','sMAPE (%)'}.isdisjoint({x.label for x in self.at.metric}))
     def test_simulation_executes(self):
         self.go('Mô phỏng kịch bản')
         self.at.button[0].click().run(timeout=120)
@@ -140,6 +164,7 @@ class UiTests(unittest.TestCase):
         self.assertEqual(len(scores),2)
         self.assertEqual(scores.demand.nunique(),1)
         self.assertTrue(scores.fill_rate.between(0,1).all())
+        self.assertTrue({'Thiếu DSS','Tồn bình quân DSS','Tiền mua + phí DSS'}.issubset({x.label for x in self.at.metric}))
 
     def test_provenance_replays_500_pairs(self):
         import json,sqlite3

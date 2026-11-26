@@ -1,6 +1,7 @@
 import sys,tempfile,os,unittest,gc,time
 from pathlib import Path
 from datetime import date
+from pandas.testing import assert_frame_equal
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from streamlit.testing.v1 import AppTest
 
@@ -38,6 +39,37 @@ class UiTests(unittest.TestCase):
         self.assertNotIn('Kỳ dự báo (ngày)',labels)
         self.assertNotIn('Phương pháp',labels)
         self.assertFalse(any(x.label=='Tổng dự báo' for x in self.at.metric))
+
+    def test_inventory_filters_are_discoverable_and_read_only(self):
+        from src.storage import Repository
+        repo=Repository(os.environ['DSS_DB_PATH'])
+        inventory_before=repo.inventory('2017-04-01')
+        orders_before=repo.orders('2017-04-01')
+
+        self.go('Tồn kho và đơn chờ')
+        captions=[x.value for x in self.at.caption]
+        self.assertGreaterEqual(captions.count('Gõ 10 để tìm cửa hàng 10.'),2)
+        self.assertGreaterEqual(captions.count('Gõ 50 để tìm mặt hàng 50.'),2)
+        self.assertEqual(self.at.selectbox(key='store').options,['Tất cả']+list(map(str,range(1,11))))
+        self.assertEqual(self.at.selectbox(key='item').options,['Tất cả']+list(map(str,range(1,51))))
+        order_store=next(x for x in self.at.selectbox if x.label=='Cửa hàng của đơn')
+        order_item=next(x for x in self.at.selectbox if x.label=='Mặt hàng của đơn')
+        self.assertEqual(order_store.options,list(map(str,range(1,11))))
+        self.assertEqual(order_item.options,list(map(str,range(1,51))))
+
+        cases=[('Tất cả','Tất cả',500),(10,'Tất cả',50),('Tất cả',50,10),(10,50,1)]
+        for store,item,expected_rows in cases:
+            self.at.selectbox(key='store').set_value(store)
+            self.at.selectbox(key='item').set_value(item).run()
+            visible=self.at.dataframe[0].value
+            self.assertEqual(len(visible),expected_rows,(store,item))
+            if store!='Tất cả':self.assertTrue(visible.store.eq(store).all())
+            if item!='Tất cả':self.assertTrue(visible.item.eq(item).all())
+
+        pair=self.at.dataframe[0].value
+        self.assertEqual(pair[['store','item']].astype(int).values.tolist(),[[10,50]])
+        assert_frame_equal(repo.inventory('2017-04-01'),inventory_before)
+        assert_frame_equal(repo.orders('2017-04-01'),orders_before)
 
     def test_forecast_page_default_case(self):
         self.at.date_input(key='origin').set_value(date(2017,4,1)).run()

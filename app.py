@@ -110,7 +110,9 @@ with st.sidebar:
     st.divider()
     origin=st.date_input('Ngày đánh giá',value=date(2017,4,1),min_value=date(2017,1,1),max_value=date(2018,1,1),key='origin')
     store=st.selectbox('Cửa hàng',['Tất cả']+list(range(1,11)),key='store')
+    st.caption('Gõ 10 để tìm cửa hàng 10.')
     item=st.selectbox('Mặt hàng',['Tất cả']+list(range(1,51)),key='item')
+    st.caption('Gõ 50 để tìm mặt hàng 50.')
     st.caption('Lịch sử: 2013–2017. Các ngày đánh giá là mốc nghiên cứu, không phải ngày hiện tại.')
 origin=pd.Timestamp(origin);day=origin.strftime('%Y-%m-%d');repo.seed(wide,day)
 revision=repo.rev(day);inventory=repo.inventory(day);orders=repo.orders(day)
@@ -333,7 +335,9 @@ elif page=='Tồn kho và đơn chờ':
         with st.form('new_order'):
             a,b,c,d=st.columns(4)
             osel=a.selectbox('Cửa hàng của đơn',list(range(1,11)))
+            a.caption('Gõ 10 để tìm cửa hàng 10.')
             isel=b.selectbox('Mặt hàng của đơn',list(range(1,51)))
+            b.caption('Gõ 50 để tìm mặt hàng 50.')
             qty=c.number_input('Số lượng',1,100000,100)
             eta=d.date_input('Ngày dự kiến nhận',value=(origin+pd.Timedelta(days=3)).date(),min_value=origin.date())
             if st.form_submit_button('Thêm đơn chờ'):

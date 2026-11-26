@@ -1,6 +1,6 @@
 {
   "command": "C:\\Users\\dangh\\AppData\\Local\\Programs\\Python\\Python311\\python.exe tests/browser_smoke.py",
-  "browser_executable": "C:\\Users\\dangh\\AppData\\Local\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe",
+  "browser_executable": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "exit_code": 0,
   "db": "explicit temporary DSS_DB_PATH",
   "cases": [
@@ -25,7 +25,7 @@
       "result": "PASS"
     },
     {
-      "flow": "change_budget_export_500_rows",
+      "flow": "filtered_pair_10_50_export_full_plan_500_rows",
       "result": "PASS"
     },
     {

@@ -1,0 +1,8 @@
+check,cases,result
+demand_balance,48,PASS
+stock_balance,48,PASS
+per_review_budget,48,PASS
+cost_components,48,PASS
+same_scenario_demand,12,PASS
+development_selection,1,PASS
+forecast_csv_metrics,4,PASS

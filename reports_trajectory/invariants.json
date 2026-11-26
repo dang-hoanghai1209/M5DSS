@@ -1,0 +1,10 @@
+{
+  "cases": 80,
+  "demand_balance": true,
+  "stock_balance": true,
+  "budget": true,
+  "cost_components": true,
+  "cash_components": true,
+  "nonnegative": true,
+  "operational_db": "not accessed"
+}

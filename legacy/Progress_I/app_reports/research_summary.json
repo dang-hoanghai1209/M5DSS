@@ -1,0 +1,280 @@
+{
+  "versions": {
+    "python": "3.12.14",
+    "pandas": "2.2.3",
+    "numpy": "2.3.5",
+    "sklearn": "1.8.0"
+  },
+  "train_samples": 345000,
+  "refit_samples": 525000,
+  "validation_samples": 60000,
+  "test_samples": 60000,
+  "validation": {
+    "MA28": {
+      "MAE": 9.222961904761906,
+      "RMSE": 12.447559533914273,
+      "SMAPE": 17.52525136582655
+    },
+    "SeasonalNaive7": {
+      "MAE": 9.265416666666667,
+      "RMSE": 12.163677486681403,
+      "SMAPE": 18.757762615974276
+    },
+    "HGB60": {
+      "MAE": 6.297745681525191,
+      "RMSE": 8.238917315628488,
+      "SMAPE": 12.869602290555537
+    },
+    "HGB120": {
+      "MAE": 6.177298467311388,
+      "RMSE": 8.061226756065539,
+      "SMAPE": 12.649517708402552
+    }
+  },
+  "test": {
+    "MA28": {
+      "MAE": 9.878971428571427,
+      "RMSE": 13.243727791215852,
+      "SMAPE": 18.105903165121
+    },
+    "SeasonalNaive7": {
+      "MAE": 9.45915,
+      "RMSE": 12.394565341309876,
+      "SMAPE": 18.440476553405414
+    },
+    "HGB60": {
+      "MAE": 6.44380415732314,
+      "RMSE": 8.374193948043526,
+      "SMAPE": 12.772536464634157
+    },
+    "HGB120": {
+      "MAE": 6.307737184481536,
+      "RMSE": 8.192378441584394,
+      "SMAPE": 12.515655130344475
+    }
+  },
+  "horizons": {
+    "MA28": {
+      "7": {
+        "MAE": 9.624732142857143,
+        "RMSE": 12.892927309860509,
+        "SMAPE": 17.800631268085652
+      },
+      "14": {
+        "MAE": 9.55684693877551,
+        "RMSE": 12.80562777370057,
+        "SMAPE": 17.651799639777195
+      },
+      "30": {
+        "MAE": 9.878971428571427,
+        "RMSE": 13.243727791215852,
+        "SMAPE": 18.105903165121
+      }
+    },
+    "SeasonalNaive7": {
+      "7": {
+        "MAE": 9.467214285714286,
+        "RMSE": 12.418819244540579,
+        "SMAPE": 18.554593453649094
+      },
+      "14": {
+        "MAE": 9.400428571428572,
+        "RMSE": 12.297758216148875,
+        "SMAPE": 18.43026662440522
+      },
+      "30": {
+        "MAE": 9.45915,
+        "RMSE": 12.394565341309876,
+        "SMAPE": 18.440476553405414
+      }
+    },
+    "HGB60": {
+      "7": {
+        "MAE": 6.45694170999722,
+        "RMSE": 8.362134953525567,
+        "SMAPE": 12.885536197414874
+      },
+      "14": {
+        "MAE": 6.420518526588118,
+        "RMSE": 8.318874486631135,
+        "SMAPE": 12.793664189554162
+      },
+      "30": {
+        "MAE": 6.44380415732314,
+        "RMSE": 8.374193948043526,
+        "SMAPE": 12.772536464634157
+      }
+    },
+    "HGB120": {
+      "7": {
+        "MAE": 6.311055599085554,
+        "RMSE": 8.16756173382774,
+        "SMAPE": 12.619529197714055
+      },
+      "14": {
+        "MAE": 6.28878217845191,
+        "RMSE": 8.13912662714399,
+        "SMAPE": 12.549817448626696
+      },
+      "30": {
+        "MAE": 6.307737184481536,
+        "RMSE": 8.192378441584394,
+        "SMAPE": 12.515655130344475
+      }
+    }
+  },
+  "selected": "HGB120",
+  "budget_per_review": 3179461341.803279,
+  "simulations": [
+    {
+      "policy": "Fixed",
+      "demand": 3024172,
+      "fulfilled": 2776512,
+      "lost_units": 247660,
+      "fill_rate": 0.9181065098149179,
+      "stockout_sku_days": 4893,
+      "avg_end_day_inventory": 143585.94505494504,
+      "end_inventory": 0.0,
+      "pipeline_end": 198341.0,
+      "holding_cost": 190655106.0,
+      "ordering_cost": 130000000,
+      "shortage_cost": 1805987500.0,
+      "purchases": 37622858000.0,
+      "order_events": 6500,
+      "operating_cost": 2126642606.0,
+      "scenario": "Base"
+    },
+    {
+      "policy": "DSS",
+      "demand": 3024172,
+      "fulfilled": 2793738,
+      "lost_units": 230434,
+      "fill_rate": 0.9238026144015619,
+      "stockout_sku_days": 3799,
+      "avg_end_day_inventory": 143583.6923076923,
+      "end_inventory": 58590.0,
+      "pipeline_end": 217351.0,
+      "holding_cost": 190527384.0,
+      "ordering_cost": 110840000,
+      "shortage_cost": 1683261000.0,
+      "purchases": 38997260000.0,
+      "order_events": 5542,
+      "operating_cost": 1984628384.0,
+      "scenario": "Base"
+    },
+    {
+      "policy": "Fixed",
+      "demand": 3629025,
+      "fulfilled": 2776512,
+      "lost_units": 852513,
+      "fill_rate": 0.7650848368363403,
+      "stockout_sku_days": 12723,
+      "avg_end_day_inventory": 84136.73626373627,
+      "end_inventory": 0.0,
+      "pipeline_end": 198341.0,
+      "holding_cost": 111725047.0,
+      "ordering_cost": 130000000,
+      "shortage_cost": 6218728000.0,
+      "purchases": 37622858000.0,
+      "order_events": 6500,
+      "operating_cost": 6460453047.0,
+      "scenario": "DemandPlus20"
+    },
+    {
+      "policy": "DSS",
+      "demand": 3629025,
+      "fulfilled": 2817939,
+      "lost_units": 811086,
+      "fill_rate": 0.776500299667266,
+      "stockout_sku_days": 12523,
+      "avg_end_day_inventory": 112851.16483516483,
+      "end_inventory": 33443.0,
+      "pipeline_end": 219816.0,
+      "holding_cost": 149784667.0,
+      "ordering_cost": 94020000,
+      "shortage_cost": 5910016000.0,
+      "purchases": 39014079000.0,
+      "order_events": 4701,
+      "operating_cost": 6153820667.0,
+      "scenario": "DemandPlus20"
+    },
+    {
+      "policy": "Fixed",
+      "demand": 3024172,
+      "fulfilled": 2716226,
+      "lost_units": 307946,
+      "fill_rate": 0.8981717971067783,
+      "stockout_sku_days": 6968,
+      "avg_end_day_inventory": 107784.84615384616,
+      "end_inventory": 60286.0,
+      "pipeline_end": 198341.0,
+      "holding_cost": 143105688.0,
+      "ordering_cost": 130000000,
+      "shortage_cost": 2245182500.0,
+      "purchases": 37622858000.0,
+      "order_events": 6500,
+      "operating_cost": 2518288188.0,
+      "scenario": "LeadTime10"
+    },
+    {
+      "policy": "DSS",
+      "demand": 3024172,
+      "fulfilled": 2800157,
+      "lost_units": 224015,
+      "fill_rate": 0.9259251788588744,
+      "stockout_sku_days": 4769,
+      "avg_end_day_inventory": 151956.5164835165,
+      "end_inventory": 147889.0,
+      "pipeline_end": 217186.0,
+      "holding_cost": 201618606.0,
+      "ordering_cost": 107240000,
+      "shortage_cost": 1601397000.0,
+      "purchases": 40457666000.0,
+      "order_events": 5362,
+      "operating_cost": 1910255606.0,
+      "scenario": "LeadTime10"
+    },
+    {
+      "policy": "Fixed",
+      "demand": 3024172,
+      "fulfilled": 2223366,
+      "lost_units": 800806,
+      "fill_rate": 0.7351982625326866,
+      "stockout_sku_days": 13217,
+      "avg_end_day_inventory": 93360.95604395604,
+      "end_inventory": 0.0,
+      "pipeline_end": 152669.0,
+      "holding_cost": 123852141.0,
+      "ordering_cost": 101580000,
+      "shortage_cost": 5863521500.0,
+      "purchases": 28831419000.0,
+      "order_events": 5079,
+      "operating_cost": 6088953641.0,
+      "scenario": "BudgetMinus30"
+    },
+    {
+      "policy": "DSS",
+      "demand": 3024172,
+      "fulfilled": 2080878,
+      "lost_units": 943294,
+      "fill_rate": 0.6880818948128612,
+      "stockout_sku_days": 15078,
+      "avg_end_day_inventory": 122530.82417582418,
+      "end_inventory": 58264.0,
+      "pipeline_end": 149847.0,
+      "holding_cost": 162521161.0,
+      "ordering_cost": 59980000,
+      "shortage_cost": 6893685000.0,
+      "purchases": 27602035000.0,
+      "order_events": 2999,
+      "operating_cost": 7116186161.0,
+      "scenario": "BudgetMinus30"
+    }
+  ],
+  "sigma_mean": 7.720610456902123,
+  "hashes": {
+    "sample_submission.csv": "b797330d1171538cf749abf6a76bef6743783d6eb74f81722465d86cf062ad3f",
+    "train.csv": "038f25690a65149c94f86ddd3deceda20c037a5cfd754cafdfc539a72992f2ed",
+    "test.csv": "16eb2eec677628c8ed62312a9d6749ebf46f59196dd2fece6fd1e5c147a918fb"
+  }
+}

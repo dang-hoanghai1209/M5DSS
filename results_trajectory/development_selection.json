@@ -1,0 +1,11 @@
+{
+  "selected_variant": "V1_path",
+  "selected_allocation": "Cân đối",
+  "criterion": "minimum sum operating_cost on all development cases; differences <=1 VND keep V1_path; not selected on evaluation",
+  "development_costs": {
+    "V1_path": 3209312260.0,
+    "V2_counterfactual": 3980674926.0
+  },
+  "protocol_sha256": "d0c8a971d6cc78174a2f1c531236bd93b7ea35eb75cc91c61d5ac2485cd54435",
+  "locked_before_evaluation": true
+}

@@ -1,0 +1,22 @@
+{
+  "selection": {
+    "selected_variant": "V1_path",
+    "selected_allocation": "Cân đối",
+    "criterion": "minimum sum operating_cost on all development cases; differences <=1 VND keep V1_path; not selected on evaluation",
+    "development_costs": {
+      "V1_path": 3209312260.0,
+      "V2_counterfactual": 3980674926.0
+    },
+    "protocol_sha256": "d0c8a971d6cc78174a2f1c531236bd93b7ea35eb75cc91c61d5ac2485cd54435",
+    "locked_before_evaluation": true
+  },
+  "development_cases": 20,
+  "evaluation_cases": 40,
+  "sensitivity_stress_cases": 20,
+  "v3": "not run: insufficient independent calibration paths",
+  "environment": {
+    "python": "3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "caveat": "All 2017 has been inspected previously. Retrospective locked evaluation, NOT blind. No retuning after evaluation. These synthetic penalties do not establish profit."
+}

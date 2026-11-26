@@ -1,0 +1,5 @@
+horizon,bias_mean,empirical_sd_mean,legacy_sqrt_sd_mean,ratio_sd_mean,origins,warning
+7,-7.486531626350653,19.653086269790027,20.43071481990986,0.9671817957299909,9,"overlapping Q1 origins; exploratory, not coverage evidence"
+14,-13.3286243780522,28.456606861043586,28.893393987293507,0.9916249123059524,9,"overlapping Q1 origins; exploratory, not coverage evidence"
+17,-15.160043252227382,30.844948554712087,31.838969466659734,0.973286087966176,9,"overlapping Q1 origins; exploratory, not coverage evidence"
+30,-19.554467710383815,42.09210349503404,42.295597949895665,0.9899866786601055,9,"overlapping Q1 origins; exploratory, not coverage evidence"

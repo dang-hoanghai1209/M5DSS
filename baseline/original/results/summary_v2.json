@@ -1,0 +1,3009 @@
+{
+  "version": "v2.0",
+  "protocol": {
+    "version": "v2.0",
+    "selected_allocation": "Cân đối",
+    "selection_criterion": "lowest summed operating cost on two development windows under 70% budget",
+    "development_starts": [
+      "2016-04-01",
+      "2016-10-01"
+    ],
+    "development_days": 90,
+    "development_model_trained_until": "2015-12-31",
+    "development_sigma": "Jan 1-30 2016 only",
+    "final_starts": [
+      "2017-04-01",
+      "2017-07-01",
+      "2017-10-01"
+    ],
+    "final_days": [
+      91,
+      90,
+      90
+    ],
+    "caveat": "2017 Q2 policy outcomes and quarterly forecast metrics were already inspected in progress I. Q3/Q4 are new policy simulation windows, not a wholly untouched dataset. No v2 selection uses these final policy outcomes.",
+    "item_weights": "all 1, no business criticality evidence; configurable in Python API",
+    "reference": "previous calendar-year average, fixed orders ceil(7*mu), inventory ceil(14*mu)",
+    "fixed_allocation": "risk greedy for all comparisons; not switched with DSS method"
+  },
+  "forecast": [
+    {
+      "model": "HGB60",
+      "split": "validation",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 6.29133332648796,
+      "RMSE": 8.255077056779937,
+      "sMAPE (%)": 12.907086845940901
+    },
+    {
+      "model": "HGB60",
+      "split": "validation",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 6.279861292600452,
+      "RMSE": 8.207782249292093,
+      "sMAPE (%)": 12.92747651440397
+    },
+    {
+      "model": "HGB60",
+      "split": "validation",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 6.296558869717228,
+      "RMSE": 8.234471864310795,
+      "sMAPE (%)": 12.864000369126414
+    },
+    {
+      "model": "HGB60",
+      "split": "test",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 6.444435495971471,
+      "RMSE": 8.346549205463212,
+      "sMAPE (%)": 12.86684383887369
+    },
+    {
+      "model": "HGB60",
+      "split": "test",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 6.409539883188903,
+      "RMSE": 8.306140426416878,
+      "sMAPE (%)": 12.775168506206791
+    },
+    {
+      "model": "HGB60",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 6.437124084031477,
+      "RMSE": 8.368903014141457,
+      "sMAPE (%)": 12.756371528092028
+    },
+    {
+      "model": "HGB120",
+      "split": "validation",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 6.172825389344979,
+      "RMSE": 8.078987116528948,
+      "sMAPE (%)": 12.691962853430509
+    },
+    {
+      "model": "HGB120",
+      "split": "validation",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 6.158984331935828,
+      "RMSE": 8.031845088641523,
+      "sMAPE (%)": 12.70173578501562
+    },
+    {
+      "model": "HGB120",
+      "split": "validation",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 6.176147187657787,
+      "RMSE": 8.05833375728556,
+      "sMAPE (%)": 12.645349494433727
+    },
+    {
+      "model": "HGB120",
+      "split": "test",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 6.303020254557819,
+      "RMSE": 8.155981224170542,
+      "sMAPE (%)": 12.609287871312484
+    },
+    {
+      "model": "HGB120",
+      "split": "test",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 6.280539463507672,
+      "RMSE": 8.131066260969835,
+      "sMAPE (%)": 12.536242163475109
+    },
+    {
+      "model": "HGB120",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 6.3031764674828565,
+      "RMSE": 8.191147086013329,
+      "sMAPE (%)": 12.499436252203495
+    },
+    {
+      "model": "MA28",
+      "split": "validation",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 9.200994897959184,
+      "RMSE": 12.386260749602474,
+      "sMAPE (%)": 17.578127481870503
+    },
+    {
+      "model": "MA28",
+      "split": "validation",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 9.20366581632653,
+      "RMSE": 12.413745621573806,
+      "sMAPE (%)": 17.60823975309778
+    },
+    {
+      "model": "MA28",
+      "split": "validation",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 9.222961904761906,
+      "RMSE": 12.447559533914273,
+      "sMAPE (%)": 17.52525136582655
+    },
+    {
+      "model": "MA28",
+      "split": "test",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 9.624732142857143,
+      "RMSE": 12.892927309860509,
+      "sMAPE (%)": 17.800631268085652
+    },
+    {
+      "model": "MA28",
+      "split": "test",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 9.55684693877551,
+      "RMSE": 12.80562777370057,
+      "sMAPE (%)": 17.6517996397772
+    },
+    {
+      "model": "MA28",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 9.878971428571427,
+      "RMSE": 13.243727791215852,
+      "sMAPE (%)": 18.105903165121
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "validation",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 9.290071428571428,
+      "RMSE": 12.147371849792977,
+      "sMAPE (%)": 18.904236071210313
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "validation",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 9.259428571428572,
+      "RMSE": 12.140245937730068,
+      "sMAPE (%)": 18.8654503747401
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "validation",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 9.265416666666667,
+      "RMSE": 12.163677486681403,
+      "sMAPE (%)": 18.757762615974272
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "test",
+      "horizon": 7,
+      "n": 14000,
+      "MAE": 9.467214285714286,
+      "RMSE": 12.418819244540579,
+      "sMAPE (%)": 18.554593453649094
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "test",
+      "horizon": 14,
+      "n": 28000,
+      "MAE": 9.400428571428572,
+      "RMSE": 12.297758216148875,
+      "sMAPE (%)": 18.43026662440522
+    },
+    {
+      "model": "Seasonal Naive 7",
+      "split": "test",
+      "horizon": 30,
+      "n": 60000,
+      "MAE": 9.45915,
+      "RMSE": 12.394565341309876,
+      "sMAPE (%)": 18.440476553405414
+    }
+  ],
+  "model": {
+    "model_version": "HGB120_train2016_v2",
+    "trained_until": "2016-12-31",
+    "training_last_target": "2016-12-30",
+    "features": [
+      "store",
+      "item",
+      "horizon",
+      "weekday",
+      "month",
+      "sin_doy",
+      "cos_doy",
+      "mean28",
+      "weekday_mean28",
+      "lag364",
+      "lag371",
+      "growth_ratio"
+    ],
+    "pairs": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        10
+      ],
+      [
+        1,
+        11
+      ],
+      [
+        1,
+        12
+      ],
+      [
+        1,
+        13
+      ],
+      [
+        1,
+        14
+      ],
+      [
+        1,
+        15
+      ],
+      [
+        1,
+        16
+      ],
+      [
+        1,
+        17
+      ],
+      [
+        1,
+        18
+      ],
+      [
+        1,
+        19
+      ],
+      [
+        1,
+        20
+      ],
+      [
+        1,
+        21
+      ],
+      [
+        1,
+        22
+      ],
+      [
+        1,
+        23
+      ],
+      [
+        1,
+        24
+      ],
+      [
+        1,
+        25
+      ],
+      [
+        1,
+        26
+      ],
+      [
+        1,
+        27
+      ],
+      [
+        1,
+        28
+      ],
+      [
+        1,
+        29
+      ],
+      [
+        1,
+        30
+      ],
+      [
+        1,
+        31
+      ],
+      [
+        1,
+        32
+      ],
+      [
+        1,
+        33
+      ],
+      [
+        1,
+        34
+      ],
+      [
+        1,
+        35
+      ],
+      [
+        1,
+        36
+      ],
+      [
+        1,
+        37
+      ],
+      [
+        1,
+        38
+      ],
+      [
+        1,
+        39
+      ],
+      [
+        1,
+        40
+      ],
+      [
+        1,
+        41
+      ],
+      [
+        1,
+        42
+      ],
+      [
+        1,
+        43
+      ],
+      [
+        1,
+        44
+      ],
+      [
+        1,
+        45
+      ],
+      [
+        1,
+        46
+      ],
+      [
+        1,
+        47
+      ],
+      [
+        1,
+        48
+      ],
+      [
+        1,
+        49
+      ],
+      [
+        1,
+        50
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        2,
+        9
+      ],
+      [
+        2,
+        10
+      ],
+      [
+        2,
+        11
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        2,
+        13
+      ],
+      [
+        2,
+        14
+      ],
+      [
+        2,
+        15
+      ],
+      [
+        2,
+        16
+      ],
+      [
+        2,
+        17
+      ],
+      [
+        2,
+        18
+      ],
+      [
+        2,
+        19
+      ],
+      [
+        2,
+        20
+      ],
+      [
+        2,
+        21
+      ],
+      [
+        2,
+        22
+      ],
+      [
+        2,
+        23
+      ],
+      [
+        2,
+        24
+      ],
+      [
+        2,
+        25
+      ],
+      [
+        2,
+        26
+      ],
+      [
+        2,
+        27
+      ],
+      [
+        2,
+        28
+      ],
+      [
+        2,
+        29
+      ],
+      [
+        2,
+        30
+      ],
+      [
+        2,
+        31
+      ],
+      [
+        2,
+        32
+      ],
+      [
+        2,
+        33
+      ],
+      [
+        2,
+        34
+      ],
+      [
+        2,
+        35
+      ],
+      [
+        2,
+        36
+      ],
+      [
+        2,
+        37
+      ],
+      [
+        2,
+        38
+      ],
+      [
+        2,
+        39
+      ],
+      [
+        2,
+        40
+      ],
+      [
+        2,
+        41
+      ],
+      [
+        2,
+        42
+      ],
+      [
+        2,
+        43
+      ],
+      [
+        2,
+        44
+      ],
+      [
+        2,
+        45
+      ],
+      [
+        2,
+        46
+      ],
+      [
+        2,
+        47
+      ],
+      [
+        2,
+        48
+      ],
+      [
+        2,
+        49
+      ],
+      [
+        2,
+        50
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        3,
+        9
+      ],
+      [
+        3,
+        10
+      ],
+      [
+        3,
+        11
+      ],
+      [
+        3,
+        12
+      ],
+      [
+        3,
+        13
+      ],
+      [
+        3,
+        14
+      ],
+      [
+        3,
+        15
+      ],
+      [
+        3,
+        16
+      ],
+      [
+        3,
+        17
+      ],
+      [
+        3,
+        18
+      ],
+      [
+        3,
+        19
+      ],
+      [
+        3,
+        20
+      ],
+      [
+        3,
+        21
+      ],
+      [
+        3,
+        22
+      ],
+      [
+        3,
+        23
+      ],
+      [
+        3,
+        24
+      ],
+      [
+        3,
+        25
+      ],
+      [
+        3,
+        26
+      ],
+      [
+        3,
+        27
+      ],
+      [
+        3,
+        28
+      ],
+      [
+        3,
+        29
+      ],
+      [
+        3,
+        30
+      ],
+      [
+        3,
+        31
+      ],
+      [
+        3,
+        32
+      ],
+      [
+        3,
+        33
+      ],
+      [
+        3,
+        34
+      ],
+      [
+        3,
+        35
+      ],
+      [
+        3,
+        36
+      ],
+      [
+        3,
+        37
+      ],
+      [
+        3,
+        38
+      ],
+      [
+        3,
+        39
+      ],
+      [
+        3,
+        40
+      ],
+      [
+        3,
+        41
+      ],
+      [
+        3,
+        42
+      ],
+      [
+        3,
+        43
+      ],
+      [
+        3,
+        44
+      ],
+      [
+        3,
+        45
+      ],
+      [
+        3,
+        46
+      ],
+      [
+        3,
+        47
+      ],
+      [
+        3,
+        48
+      ],
+      [
+        3,
+        49
+      ],
+      [
+        3,
+        50
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        4,
+        8
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        4,
+        10
+      ],
+      [
+        4,
+        11
+      ],
+      [
+        4,
+        12
+      ],
+      [
+        4,
+        13
+      ],
+      [
+        4,
+        14
+      ],
+      [
+        4,
+        15
+      ],
+      [
+        4,
+        16
+      ],
+      [
+        4,
+        17
+      ],
+      [
+        4,
+        18
+      ],
+      [
+        4,
+        19
+      ],
+      [
+        4,
+        20
+      ],
+      [
+        4,
+        21
+      ],
+      [
+        4,
+        22
+      ],
+      [
+        4,
+        23
+      ],
+      [
+        4,
+        24
+      ],
+      [
+        4,
+        25
+      ],
+      [
+        4,
+        26
+      ],
+      [
+        4,
+        27
+      ],
+      [
+        4,
+        28
+      ],
+      [
+        4,
+        29
+      ],
+      [
+        4,
+        30
+      ],
+      [
+        4,
+        31
+      ],
+      [
+        4,
+        32
+      ],
+      [
+        4,
+        33
+      ],
+      [
+        4,
+        34
+      ],
+      [
+        4,
+        35
+      ],
+      [
+        4,
+        36
+      ],
+      [
+        4,
+        37
+      ],
+      [
+        4,
+        38
+      ],
+      [
+        4,
+        39
+      ],
+      [
+        4,
+        40
+      ],
+      [
+        4,
+        41
+      ],
+      [
+        4,
+        42
+      ],
+      [
+        4,
+        43
+      ],
+      [
+        4,
+        44
+      ],
+      [
+        4,
+        45
+      ],
+      [
+        4,
+        46
+      ],
+      [
+        4,
+        47
+      ],
+      [
+        4,
+        48
+      ],
+      [
+        4,
+        49
+      ],
+      [
+        4,
+        50
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        5,
+        10
+      ],
+      [
+        5,
+        11
+      ],
+      [
+        5,
+        12
+      ],
+      [
+        5,
+        13
+      ],
+      [
+        5,
+        14
+      ],
+      [
+        5,
+        15
+      ],
+      [
+        5,
+        16
+      ],
+      [
+        5,
+        17
+      ],
+      [
+        5,
+        18
+      ],
+      [
+        5,
+        19
+      ],
+      [
+        5,
+        20
+      ],
+      [
+        5,
+        21
+      ],
+      [
+        5,
+        22
+      ],
+      [
+        5,
+        23
+      ],
+      [
+        5,
+        24
+      ],
+      [
+        5,
+        25
+      ],
+      [
+        5,
+        26
+      ],
+      [
+        5,
+        27
+      ],
+      [
+        5,
+        28
+      ],
+      [
+        5,
+        29
+      ],
+      [
+        5,
+        30
+      ],
+      [
+        5,
+        31
+      ],
+      [
+        5,
+        32
+      ],
+      [
+        5,
+        33
+      ],
+      [
+        5,
+        34
+      ],
+      [
+        5,
+        35
+      ],
+      [
+        5,
+        36
+      ],
+      [
+        5,
+        37
+      ],
+      [
+        5,
+        38
+      ],
+      [
+        5,
+        39
+      ],
+      [
+        5,
+        40
+      ],
+      [
+        5,
+        41
+      ],
+      [
+        5,
+        42
+      ],
+      [
+        5,
+        43
+      ],
+      [
+        5,
+        44
+      ],
+      [
+        5,
+        45
+      ],
+      [
+        5,
+        46
+      ],
+      [
+        5,
+        47
+      ],
+      [
+        5,
+        48
+      ],
+      [
+        5,
+        49
+      ],
+      [
+        5,
+        50
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        6,
+        4
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        6,
+        9
+      ],
+      [
+        6,
+        10
+      ],
+      [
+        6,
+        11
+      ],
+      [
+        6,
+        12
+      ],
+      [
+        6,
+        13
+      ],
+      [
+        6,
+        14
+      ],
+      [
+        6,
+        15
+      ],
+      [
+        6,
+        16
+      ],
+      [
+        6,
+        17
+      ],
+      [
+        6,
+        18
+      ],
+      [
+        6,
+        19
+      ],
+      [
+        6,
+        20
+      ],
+      [
+        6,
+        21
+      ],
+      [
+        6,
+        22
+      ],
+      [
+        6,
+        23
+      ],
+      [
+        6,
+        24
+      ],
+      [
+        6,
+        25
+      ],
+      [
+        6,
+        26
+      ],
+      [
+        6,
+        27
+      ],
+      [
+        6,
+        28
+      ],
+      [
+        6,
+        29
+      ],
+      [
+        6,
+        30
+      ],
+      [
+        6,
+        31
+      ],
+      [
+        6,
+        32
+      ],
+      [
+        6,
+        33
+      ],
+      [
+        6,
+        34
+      ],
+      [
+        6,
+        35
+      ],
+      [
+        6,
+        36
+      ],
+      [
+        6,
+        37
+      ],
+      [
+        6,
+        38
+      ],
+      [
+        6,
+        39
+      ],
+      [
+        6,
+        40
+      ],
+      [
+        6,
+        41
+      ],
+      [
+        6,
+        42
+      ],
+      [
+        6,
+        43
+      ],
+      [
+        6,
+        44
+      ],
+      [
+        6,
+        45
+      ],
+      [
+        6,
+        46
+      ],
+      [
+        6,
+        47
+      ],
+      [
+        6,
+        48
+      ],
+      [
+        6,
+        49
+      ],
+      [
+        6,
+        50
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        7,
+        4
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        7,
+        9
+      ],
+      [
+        7,
+        10
+      ],
+      [
+        7,
+        11
+      ],
+      [
+        7,
+        12
+      ],
+      [
+        7,
+        13
+      ],
+      [
+        7,
+        14
+      ],
+      [
+        7,
+        15
+      ],
+      [
+        7,
+        16
+      ],
+      [
+        7,
+        17
+      ],
+      [
+        7,
+        18
+      ],
+      [
+        7,
+        19
+      ],
+      [
+        7,
+        20
+      ],
+      [
+        7,
+        21
+      ],
+      [
+        7,
+        22
+      ],
+      [
+        7,
+        23
+      ],
+      [
+        7,
+        24
+      ],
+      [
+        7,
+        25
+      ],
+      [
+        7,
+        26
+      ],
+      [
+        7,
+        27
+      ],
+      [
+        7,
+        28
+      ],
+      [
+        7,
+        29
+      ],
+      [
+        7,
+        30
+      ],
+      [
+        7,
+        31
+      ],
+      [
+        7,
+        32
+      ],
+      [
+        7,
+        33
+      ],
+      [
+        7,
+        34
+      ],
+      [
+        7,
+        35
+      ],
+      [
+        7,
+        36
+      ],
+      [
+        7,
+        37
+      ],
+      [
+        7,
+        38
+      ],
+      [
+        7,
+        39
+      ],
+      [
+        7,
+        40
+      ],
+      [
+        7,
+        41
+      ],
+      [
+        7,
+        42
+      ],
+      [
+        7,
+        43
+      ],
+      [
+        7,
+        44
+      ],
+      [
+        7,
+        45
+      ],
+      [
+        7,
+        46
+      ],
+      [
+        7,
+        47
+      ],
+      [
+        7,
+        48
+      ],
+      [
+        7,
+        49
+      ],
+      [
+        7,
+        50
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        8,
+        6
+      ],
+      [
+        8,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        8,
+        10
+      ],
+      [
+        8,
+        11
+      ],
+      [
+        8,
+        12
+      ],
+      [
+        8,
+        13
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        8,
+        15
+      ],
+      [
+        8,
+        16
+      ],
+      [
+        8,
+        17
+      ],
+      [
+        8,
+        18
+      ],
+      [
+        8,
+        19
+      ],
+      [
+        8,
+        20
+      ],
+      [
+        8,
+        21
+      ],
+      [
+        8,
+        22
+      ],
+      [
+        8,
+        23
+      ],
+      [
+        8,
+        24
+      ],
+      [
+        8,
+        25
+      ],
+      [
+        8,
+        26
+      ],
+      [
+        8,
+        27
+      ],
+      [
+        8,
+        28
+      ],
+      [
+        8,
+        29
+      ],
+      [
+        8,
+        30
+      ],
+      [
+        8,
+        31
+      ],
+      [
+        8,
+        32
+      ],
+      [
+        8,
+        33
+      ],
+      [
+        8,
+        34
+      ],
+      [
+        8,
+        35
+      ],
+      [
+        8,
+        36
+      ],
+      [
+        8,
+        37
+      ],
+      [
+        8,
+        38
+      ],
+      [
+        8,
+        39
+      ],
+      [
+        8,
+        40
+      ],
+      [
+        8,
+        41
+      ],
+      [
+        8,
+        42
+      ],
+      [
+        8,
+        43
+      ],
+      [
+        8,
+        44
+      ],
+      [
+        8,
+        45
+      ],
+      [
+        8,
+        46
+      ],
+      [
+        8,
+        47
+      ],
+      [
+        8,
+        48
+      ],
+      [
+        8,
+        49
+      ],
+      [
+        8,
+        50
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        9,
+        2
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        9,
+        7
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        9,
+        9
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        9,
+        12
+      ],
+      [
+        9,
+        13
+      ],
+      [
+        9,
+        14
+      ],
+      [
+        9,
+        15
+      ],
+      [
+        9,
+        16
+      ],
+      [
+        9,
+        17
+      ],
+      [
+        9,
+        18
+      ],
+      [
+        9,
+        19
+      ],
+      [
+        9,
+        20
+      ],
+      [
+        9,
+        21
+      ],
+      [
+        9,
+        22
+      ],
+      [
+        9,
+        23
+      ],
+      [
+        9,
+        24
+      ],
+      [
+        9,
+        25
+      ],
+      [
+        9,
+        26
+      ],
+      [
+        9,
+        27
+      ],
+      [
+        9,
+        28
+      ],
+      [
+        9,
+        29
+      ],
+      [
+        9,
+        30
+      ],
+      [
+        9,
+        31
+      ],
+      [
+        9,
+        32
+      ],
+      [
+        9,
+        33
+      ],
+      [
+        9,
+        34
+      ],
+      [
+        9,
+        35
+      ],
+      [
+        9,
+        36
+      ],
+      [
+        9,
+        37
+      ],
+      [
+        9,
+        38
+      ],
+      [
+        9,
+        39
+      ],
+      [
+        9,
+        40
+      ],
+      [
+        9,
+        41
+      ],
+      [
+        9,
+        42
+      ],
+      [
+        9,
+        43
+      ],
+      [
+        9,
+        44
+      ],
+      [
+        9,
+        45
+      ],
+      [
+        9,
+        46
+      ],
+      [
+        9,
+        47
+      ],
+      [
+        9,
+        48
+      ],
+      [
+        9,
+        49
+      ],
+      [
+        9,
+        50
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        10,
+        2
+      ],
+      [
+        10,
+        3
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        10,
+        5
+      ],
+      [
+        10,
+        6
+      ],
+      [
+        10,
+        7
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        10,
+        9
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        10,
+        13
+      ],
+      [
+        10,
+        14
+      ],
+      [
+        10,
+        15
+      ],
+      [
+        10,
+        16
+      ],
+      [
+        10,
+        17
+      ],
+      [
+        10,
+        18
+      ],
+      [
+        10,
+        19
+      ],
+      [
+        10,
+        20
+      ],
+      [
+        10,
+        21
+      ],
+      [
+        10,
+        22
+      ],
+      [
+        10,
+        23
+      ],
+      [
+        10,
+        24
+      ],
+      [
+        10,
+        25
+      ],
+      [
+        10,
+        26
+      ],
+      [
+        10,
+        27
+      ],
+      [
+        10,
+        28
+      ],
+      [
+        10,
+        29
+      ],
+      [
+        10,
+        30
+      ],
+      [
+        10,
+        31
+      ],
+      [
+        10,
+        32
+      ],
+      [
+        10,
+        33
+      ],
+      [
+        10,
+        34
+      ],
+      [
+        10,
+        35
+      ],
+      [
+        10,
+        36
+      ],
+      [
+        10,
+        37
+      ],
+      [
+        10,
+        38
+      ],
+      [
+        10,
+        39
+      ],
+      [
+        10,
+        40
+      ],
+      [
+        10,
+        41
+      ],
+      [
+        10,
+        42
+      ],
+      [
+        10,
+        43
+      ],
+      [
+        10,
+        44
+      ],
+      [
+        10,
+        45
+      ],
+      [
+        10,
+        46
+      ],
+      [
+        10,
+        47
+      ],
+      [
+        10,
+        48
+      ],
+      [
+        10,
+        49
+      ],
+      [
+        10,
+        50
+      ]
+    ],
+    "sklearn": "1.8.0",
+    "validation": {
+      "MAE": 6.176147187657787,
+      "RMSE": 8.05833375728556,
+      "sMAPE (%)": 12.645349494433727
+    },
+    "note": "Chosen by validation MAE; sigma uses four 2016 windows. Policy development sigma uses Jan 2016 only."
+  },
+  "elapsed_seconds": 38.87999653816223,
+  "versions": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "sklearn": "1.8.0"
+  },
+  "data_hashes": {
+    "sample_submission.csv": "b797330d1171538cf749abf6a76bef6743783d6eb74f81722465d86cf062ad3f",
+    "test.csv": "16eb2eec677628c8ed62312a9d6749ebf46f59196dd2fece6fd1e5c147a918fb",
+    "train.csv": "038f25690a65149c94f86ddd3deceda20c037a5cfd754cafdfc539a72992f2ed"
+  },
+  "selected_comparison": [
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.9181065098149179,
+      "lost_units": 247660,
+      "stockout_sku_days": 4893,
+      "avg_inventory": 143585.94505494504,
+      "end_inventory": 0,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 190655106.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1805987500.0,
+      "operating_cost": 2126642606.0,
+      "demand": 3024172,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2776512,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9425836228891743,
+      "lost_units": 173637,
+      "stockout_sku_days": 3902,
+      "avg_inventory": 109864.32967032967,
+      "end_inventory": 262,
+      "pipeline": 217325,
+      "purchase": 38973715000.0,
+      "holding_cost": 145768342.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1270454500.0,
+      "operating_cost": 1546222842.0,
+      "demand": 3024172,
+      "allocation": "Cân đối",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2671702,
+      "served_units": 2850535,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.7650848368363403,
+      "lost_units": 852513,
+      "stockout_sku_days": 12723,
+      "avg_inventory": 84136.73626373627,
+      "end_inventory": 0,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 111725047.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 6218728000.0,
+      "operating_cost": 6460453047.0,
+      "demand": 3629025,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2776512,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.7856325045983426,
+      "lost_units": 777945,
+      "stockout_sku_days": 11741,
+      "avg_inventory": 79956.74725274726,
+      "end_inventory": 21,
+      "pipeline": 217420,
+      "purchase": 38973708000.0,
+      "holding_cost": 106130897.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 5681200000.0,
+      "operating_cost": 5917330897.0,
+      "demand": 3629025,
+      "allocation": "Cân đối",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2672101,
+      "served_units": 2851080,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.8981717971067783,
+      "lost_units": 307946,
+      "stockout_sku_days": 6968,
+      "avg_inventory": 107784.84615384616,
+      "end_inventory": 60286,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 143105688.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 2245182500.0,
+      "operating_cost": 2518288188.0,
+      "demand": 3024172,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2716226,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9493167055312991,
+      "lost_units": 153275,
+      "stockout_sku_days": 4077,
+      "avg_inventory": 116793.23076923077,
+      "end_inventory": 79768,
+      "pipeline": 217276,
+      "purchase": 40430159000.0,
+      "holding_cost": 154962878.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1120350000.0,
+      "operating_cost": 1405312878.0,
+      "demand": 3024172,
+      "allocation": "Cân đối",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2771521,
+      "served_units": 2870897,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.7350693016137971,
+      "lost_units": 801196,
+      "stockout_sku_days": 13219,
+      "avg_inventory": 93390.86813186813,
+      "end_inventory": 0,
+      "pipeline": 152429,
+      "purchase": 28831453000.0,
+      "holding_cost": 123907932.0,
+      "ordering_cost": 101580000.0,
+      "shortage_cost": 5863516500.0,
+      "operating_cost": 6089004432.0,
+      "demand": 3024172,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1978985,
+      "served_units": 2222976,
+      "max_review_spend": 2225620000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.7048418542331587,
+      "lost_units": 892609,
+      "stockout_sku_days": 15318,
+      "avg_inventory": 62428.56043956044,
+      "end_inventory": 0,
+      "pipeline": 151916,
+      "purchase": 27527647000.0,
+      "holding_cost": 82871271.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 6514370500.0,
+      "operating_cost": 6727241771.0,
+      "demand": 3024172,
+      "allocation": "Cân đối",
+      "start": "2017-04-01",
+      "days": 91,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1887059,
+      "served_units": 2131563,
+      "max_review_spend": 2225622000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.9008342531777035,
+      "lost_units": 304016,
+      "stockout_sku_days": 6644,
+      "avg_inventory": 96061.62222222223,
+      "end_inventory": 14792,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 126108159.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 2218426500.0,
+      "operating_cost": 2474534659.0,
+      "demand": 3065736,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2761720,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9456913445906627,
+      "lost_units": 166496,
+      "stockout_sku_days": 4014,
+      "avg_inventory": 105880.91111111111,
+      "end_inventory": 44916,
+      "pipeline": 214941,
+      "purchase": 40300911000.0,
+      "holding_cost": 138902682.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1219206000.0,
+      "operating_cost": 1488108682.0,
+      "demand": 3065736,
+      "allocation": "Cân đối",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2762677,
+      "served_units": 2899240,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.7546595247078215,
+      "lost_units": 902587,
+      "stockout_sku_days": 13683,
+      "avg_inventory": 70092.71111111112,
+      "end_inventory": 183,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 92029753.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 6586477500.0,
+      "operating_cost": 6808507253.0,
+      "demand": 3678916,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2776329,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.7991894895126717,
+      "lost_units": 738765,
+      "stockout_sku_days": 11330,
+      "avg_inventory": 78939.04444444444,
+      "end_inventory": 4303,
+      "pipeline": 217462,
+      "purchase": 40335436000.0,
+      "holding_cost": 103577654.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 5397459500.0,
+      "operating_cost": 5631037154.0,
+      "demand": 3678916,
+      "allocation": "Cân đối",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2765496,
+      "served_units": 2940151,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.8696153223891424,
+      "lost_units": 399725,
+      "stockout_sku_days": 9251,
+      "avg_inventory": 87910.91111111111,
+      "end_inventory": 110501,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 115432351.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 2917437000.0,
+      "operating_cost": 3162869351.0,
+      "demand": 3065736,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2666011,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9325571412541719,
+      "lost_units": 206762,
+      "stockout_sku_days": 5222,
+      "avg_inventory": 105043.46666666666,
+      "end_inventory": 144577,
+      "pipeline": 211569,
+      "purchase": 41118360000.0,
+      "holding_cost": 137800545.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1513651000.0,
+      "operating_cost": 1781451545.0,
+      "demand": 3065736,
+      "allocation": "Cân đối",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2818700,
+      "served_units": 2858974,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.7215810493793334,
+      "lost_units": 853559,
+      "stockout_sku_days": 14296,
+      "avg_inventory": 77168.62222222223,
+      "end_inventory": 11328,
+      "pipeline": 151890,
+      "purchase": 28832230000.0,
+      "holding_cost": 101202897.0,
+      "ordering_cost": 100780000.0,
+      "shortage_cost": 6250374500.0,
+      "operating_cost": 6452357397.0,
+      "demand": 3065736,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1978975,
+      "served_units": 2212177,
+      "max_review_spend": 2225621000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.723856196358721,
+      "lost_units": 846584,
+      "stockout_sku_days": 15051,
+      "avg_inventory": 61457.15555555555,
+      "end_inventory": 222,
+      "pipeline": 152053,
+      "purchase": 28803036000.0,
+      "holding_cost": 80596363.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 6183942500.0,
+      "operating_cost": 6394538863.0,
+      "demand": 3065736,
+      "allocation": "Cân đối",
+      "start": "2017-07-01",
+      "days": 90,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1975007,
+      "served_units": 2219152,
+      "max_review_spend": 2225622000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.9999922882067604,
+      "lost_units": 19,
+      "stockout_sku_days": 3,
+      "avg_inventory": 262783.26666666666,
+      "end_inventory": 312772,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 344936630.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 97000.0,
+      "operating_cost": 475033630.0,
+      "demand": 2463759,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2463740,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9967362879242653,
+      "lost_units": 8041,
+      "stockout_sku_days": 423,
+      "avg_inventory": 120931.5,
+      "end_inventory": 21637,
+      "pipeline": 159927,
+      "purchase": 32696249000.0,
+      "holding_cost": 158690466.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 59731500.0,
+      "operating_cost": 348421966.0,
+      "demand": 2463759,
+      "allocation": "Cân đối",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2240862,
+      "served_units": 2455718,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "Base",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.9122799659323911,
+      "lost_units": 259342,
+      "stockout_sku_days": 4686,
+      "avg_inventory": 121788.3,
+      "end_inventory": 79380,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 159902761.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 1893338500.0,
+      "operating_cost": 2183241261.0,
+      "demand": 2956474,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2697132,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.8725745601009851,
+      "lost_units": 376730,
+      "stockout_sku_days": 7423,
+      "avg_inventory": 87547.56666666667,
+      "end_inventory": 2627,
+      "pipeline": 163254,
+      "purchase": 34269264000.0,
+      "holding_cost": 114925823.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 2753500500.0,
+      "operating_cost": 2998426323.0,
+      "demand": 2956474,
+      "allocation": "Cân đối",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2349205,
+      "served_units": 2579744,
+      "max_review_spend": 3179461000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "DemandPlus20",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.99832613498317,
+      "lost_units": 4124,
+      "stockout_sku_days": 184,
+      "avg_inventory": 185001.3,
+      "end_inventory": 316877,
+      "pipeline": 198341,
+      "purchase": 37622858000.0,
+      "holding_cost": 242835418.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 30761500.0,
+      "operating_cost": 403596918.0,
+      "demand": 2463759,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2578433,
+      "served_units": 2459635,
+      "max_review_spend": 2904066000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.9963295923018445,
+      "lost_units": 9043,
+      "stockout_sku_days": 432,
+      "avg_inventory": 123617.47777777778,
+      "end_inventory": 90404,
+      "pipeline": 162671,
+      "purchase": 33723756000.0,
+      "holding_cost": 162241693.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 67854500.0,
+      "operating_cost": 360096193.0,
+      "demand": 2463759,
+      "allocation": "Cân đối",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 3179461341.803279,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 2311371,
+      "served_units": 2454716,
+      "max_review_spend": 3179460000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "LeadTime10",
+      "mode": "Cân đối",
+      "selected": true
+    },
+    {
+      "policy": "Fixed",
+      "fill_rate": 0.8543457375498171,
+      "lost_units": 358857,
+      "stockout_sku_days": 7464,
+      "avg_inventory": 139619.88888888888,
+      "end_inventory": 117772,
+      "pipeline": 152373,
+      "purchase": 28832742000.0,
+      "holding_cost": 183140717.0,
+      "ordering_cost": 100260000.0,
+      "shortage_cost": 2635472000.0,
+      "operating_cost": 2918872717.0,
+      "demand": 2463759,
+      "allocation": "Ưu tiên rủi ro",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1978627,
+      "served_units": 2104902,
+      "max_review_spend": 2225621000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Ưu tiên rủi ro",
+      "selected": false
+    },
+    {
+      "policy": "DSS",
+      "fill_rate": 0.8432001668994411,
+      "lost_units": 386317,
+      "stockout_sku_days": 7941,
+      "avg_inventory": 79035.37777777777,
+      "end_inventory": 23240,
+      "pipeline": 151776,
+      "purchase": 27078095000.0,
+      "holding_cost": 103756225.0,
+      "ordering_cost": 130000000.0,
+      "shortage_cost": 2821063500.0,
+      "operating_cost": 3054819725.0,
+      "demand": 2463759,
+      "allocation": "Cân đối",
+      "start": "2017-10-01",
+      "days": 90,
+      "budget_per_review": 2225622939.2622952,
+      "reference_year": 2016,
+      "version": "v2.0",
+      "initial_inventory": 396420,
+      "ordered_units": 1856038,
+      "served_units": 2077442,
+      "max_review_spend": 2225622000.0,
+      "stock_balance_error": 0.0,
+      "split": "final",
+      "scenario": "BudgetMinus30",
+      "mode": "Cân đối",
+      "selected": true
+    }
+  ]
+}

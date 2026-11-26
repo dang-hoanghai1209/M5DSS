@@ -1,0 +1,35 @@
+{
+  "post_lock_changes": {
+    "src\\policy.py": {
+      "locked": "67aa4e79b7b30c48a97cff6904450d1388e218e179163e015c67ea30ef9ecfe8",
+      "current": "8f391b4fcc79dadfe9a9b6e9d069524ebf17d3aea03ae160d9901e7597f87243"
+    },
+    "src\\simulation.py": {
+      "locked": "6cf375ddcc3ff8505cb3ae3dbefa4292339d91eaf84bfc1feff5cc6c558d0e77",
+      "current": "9ca3b373bff632ca933ffcc51113788bd09573d0baef0b3c8fde3de014e4d8e0"
+    }
+  },
+  "reason": "policy.py: optional persisted catalog replay/validation; default path unchanged. provenance.py added. simulation.py: restore Fixed legacy pre-lead risk independently of DSS planner, matching locked-study and frozen-simulator outputs. No retuning need/allocation/calibration after evaluation.",
+  "reexecuted_cases": [
+    {
+      "variant": "V1_path",
+      "metrics": 12,
+      "match": true
+    },
+    {
+      "variant": "V2_counterfactual",
+      "metrics": 12,
+      "match": true
+    },
+    {
+      "variant": "V0 original frozen simulator",
+      "metrics": 9,
+      "match": true
+    },
+    {
+      "variant": "Fixed app/runner/frozen simulator",
+      "metrics": 9,
+      "match": true
+    }
+  ]
+}

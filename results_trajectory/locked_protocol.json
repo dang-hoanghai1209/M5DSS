@@ -1,0 +1,102 @@
+{
+  "protocol_version": "trajectory-study-1",
+  "release_version": "trajectory-1",
+  "forecast": "unchanged HGB120 trained through 2016; MA28 only as labelled baseline",
+  "calibration_origins": [
+    "2017-01-01",
+    "2017-01-08",
+    "2017-01-15",
+    "2017-01-22",
+    "2017-01-29",
+    "2017-02-05",
+    "2017-02-12",
+    "2017-02-19",
+    "2017-02-26"
+  ],
+  "calibration_horizon": 30,
+  "calibration_rule": "eligible only with at least 12 nonoverlapping 30-day origin blocks; otherwise no V3 promotion/evaluation; report diagnostics and labelled fallback",
+  "residual_method": "absolute full paths, no pooling/no normalization; preserve temporal and cross-pair dependence; all historical origins equally weighted, no random subsampling; seed 42 reserved; linear quantile, ceil once; alpha 0.9 research setting not coverage claim",
+  "development_starts": [
+    "2017-04-01",
+    "2017-06-01"
+  ],
+  "evaluation_starts": [
+    "2017-07-01",
+    "2017-08-15",
+    "2017-10-01",
+    "2017-11-15"
+  ],
+  "days": 30,
+  "budget_factors": [
+    0.7,
+    1.0
+  ],
+  "variants": [
+    "V0_original",
+    "V1_path",
+    "V2_counterfactual",
+    "Fixed",
+    "MA28_path"
+  ],
+  "candidate_defaults": [
+    "V1_path",
+    "V2_counterfactual"
+  ],
+  "selection": "minimum sum operating_cost on all development cases; differences <=1 VND keep V1_path; not selected on evaluation",
+  "cost_sensitivity_evaluation": {
+    "start": "2017-10-01",
+    "budget_factor": 0.7,
+    "profiles": [
+      {
+        "name": "low_penalty",
+        "shortage_rate": 0.25,
+        "holding_rate": 0.002,
+        "fee": 40000
+      },
+      {
+        "name": "high_penalty",
+        "shortage_rate": 1.0,
+        "holding_rate": 0.0005,
+        "fee": 10000
+      }
+    ]
+  },
+  "stress_evaluation": {
+    "start": "2017-10-01",
+    "budget_factor": 0.7,
+    "scenarios": [
+      "lead10",
+      "unannounced_demand120",
+      "initial_stock2days"
+    ]
+  },
+  "lead": 7,
+  "review": 7,
+  "initial_stock_days": 14,
+  "initial_pipeline": "empty for all variants",
+  "capacity": "ceil(14 * previous-year mean); per new order not warehouse limit",
+  "budget": "1.10 * review * previous-year mean * unit cost, times factor; reset each review, no rollover",
+  "costs": {
+    "shortage_rate": 0.5,
+    "holding_rate": 0.001,
+    "fee": 20000
+  },
+  "new_policy_safety": "none during nominal ablation; V3 only if eligible artifact; legacy margin separate explicit fallback",
+  "terminal": "no extension, no liquidation or salvage credit; report stock and pipeline at purchase value plus operating cost and cash separately; purchase includes all orders even those beyond end",
+  "caveat": "All 2017 has been inspected previously. Retrospective locked evaluation, NOT blind. No retuning after evaluation. These synthetic penalties do not establish profit.",
+  "performance": "500-pair 14-day forecast; nominal counterfactual; record wall time, no a priori speed claim",
+  "small_reference": "40 seeded integer-lattice cases, 2-4 pairs, capacities 0-8; exact enumeration of same objective; include fractional demand and fixed fees",
+  "source_hashes": {
+    "src\\allocation.py": "49a87dab8c9b86702cf0c37bfe52b8cd924803d4703f8177e33942c6acd60646",
+    "src\\data.py": "18cf8c80227a0bdfc20575f28b6b33e6fe073cf0b00ce6fea4562339e136f680",
+    "src\\experiments.py": "bae729ed44b66ddbd912d36dbff8e2fe880d400a79871bef0da52b7d04b17f77",
+    "src\\forecast.py": "8a8a649905c17d40d5b415dd9123c60e85678de324e44633bd1b2de3b7ed3101",
+    "src\\inventory.py": "00bb2dd329d5634b9c778e6314013bd984e7c69b09f4c63c104b2d5bc449c863",
+    "src\\policy.py": "67aa4e79b7b30c48a97cff6904450d1388e218e179163e015c67ea30ef9ecfe8",
+    "src\\simulation.py": "6cf375ddcc3ff8505cb3ae3dbefa4292339d91eaf84bfc1feff5cc6c558d0e77",
+    "src\\storage.py": "bbac232c0f4633b43891d883dccee9c792b9fb1de639b4b9f04c93d31bcb63b4",
+    "src\\uncertainty.py": "6505e7c544879aea4e3d2beb0d9cc0f468d1257495c8f7ce44ea30e113faf941",
+    "src\\__init__.py": "842315bce4f7f5a95840dbe6d29f90592d333d751224bc20a7a683b8ea4ba222"
+  },
+  "model_sha256": "76e472feedb46a1e3122dd2fc0bd092cf0e577b3b78bdc03d8838d4402f533c6"
+}

@@ -1,0 +1,40 @@
+{
+  "command": "C:\\Users\\dangh\\AppData\\Local\\Programs\\Python\\Python311\\python.exe tests/browser_smoke.py",
+  "browser_executable": "C:\\Users\\dangh\\AppData\\Local\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe",
+  "exit_code": 0,
+  "db": "explicit temporary DSS_DB_PATH",
+  "cases": [
+    {
+      "flow": "overview",
+      "result": "PASS"
+    },
+    {
+      "flow": "forecast",
+      "result": "PASS"
+    },
+    {
+      "flow": "inventory",
+      "result": "PASS"
+    },
+    {
+      "flow": "plan",
+      "result": "PASS"
+    },
+    {
+      "flow": "reactive_configuration_invalidates_export_approval",
+      "result": "PASS"
+    },
+    {
+      "flow": "change_budget_export_500_rows",
+      "result": "PASS"
+    },
+    {
+      "flow": "approve_once_and_invalidate",
+      "result": "PASS"
+    },
+    {
+      "flow": "run_fixed_dss_in_browser",
+      "result": "PASS"
+    }
+  ]
+}

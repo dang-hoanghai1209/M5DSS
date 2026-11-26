@@ -1,0 +1,31 @@
+test_exact_curves_against_daily_kernel (test_allocation_trajectory.AllocationTrajectoryTests.test_exact_curves_against_daily_kernel) ... ok
+test_old_heap_regression_rescores_cash (test_allocation_trajectory.AllocationTrajectoryTests.test_old_heap_regression_rescores_cash) ... FAIL
+test_policy_before_after_and_future_invariance (test_allocation_trajectory.AllocationTrajectoryTests.test_policy_before_after_and_future_invariance) ... ok
+test_quantile_and_prelead_recomputed (test_allocation_trajectory.AllocationTrajectoryTests.test_quantile_and_prelead_recomputed) ... ok
+test_safety_valued_on_paths_not_endpoint (test_allocation_trajectory.AllocationTrajectoryTests.test_safety_valued_on_paths_not_endpoint) ... ok
+test_small_exhaustive_reference_and_constraints (test_allocation_trajectory.AllocationTrajectoryTests.test_small_exhaustive_reference_and_constraints) ... ok
+
+======================================================================
+FAIL: test_old_heap_regression_rescores_cash (test_allocation_trajectory.AllocationTrajectoryTests.test_old_heap_regression_rescores_cash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\DSS\DA_Nhom12\tests\test_allocation_trajectory.py", line 39, in test_old_heap_regression_rescores_cash
+    self.assertEqual(q.tolist(),[4,0,2]);self.assertEqual(spent,136000)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [4, 0, 0] != [4, 0, 2]
+
+First differing element 2:
+0
+2
+
+- [4, 0, 0]
+?        ^
+
++ [4, 0, 2]
+?        ^
+
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.725s
+
+FAILED (failures=1)

@@ -1,0 +1,6 @@
+case,stock,incoming,L,R,SS,S,Q,status
+Low stock,60,0,7,7,50,330,270,PASS
+Enough stock,400,0,7,7,50,330,0,PASS
+Incoming sufficient,60,300,7,7,50,330,0,PASS
+Incoming partial,60,100,7,7,50,330,170,PASS
+Long lead time,60,100,10,7,55,395,235,PASS

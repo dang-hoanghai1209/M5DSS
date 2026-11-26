@@ -1,0 +1,12 @@
+{
+  "command": "C:\\Users\\dangh\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -B run_qa.py test_core.py",
+  "python": "3.11.8 (tags/v3.11.8:db85d51, Feb  6 2024, 22:03:32) [MSC v.1937 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "tests": 11,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "exit_code": 0,
+  "seconds": 11.293696899999986,
+  "db": "temporary; DSS_DB_PATH explicit"
+}

@@ -1,0 +1,26 @@
+test_artifact_origin_and_model_guards (test_refinement.RefinementTests.test_artifact_origin_and_model_guards) ... ok
+test_full_settings_and_same_input_adapter (test_refinement.RefinementTests.test_full_settings_and_same_input_adapter) ... ok
+test_legacy_margin_exact_and_fallback_label (test_refinement.RefinementTests.test_legacy_margin_exact_and_fallback_label) ... ok
+test_none_z_does_not_change_decision (test_refinement.RefinementTests.test_none_z_does_not_change_decision) ... ok
+test_old_provenance_remains_readable_and_evidence_immutable (test_refinement.RefinementTests.test_old_provenance_remains_readable_and_evidence_immutable) ... ok
+test_residual_rebuilt_each_review_and_adapter_parity (test_refinement.RefinementTests.test_residual_rebuilt_each_review_and_adapter_parity) ... ERROR
+
+======================================================================
+ERROR: test_residual_rebuilt_each_review_and_adapter_parity (test_refinement.RefinementTests.test_residual_rebuilt_each_review_and_adapter_parity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\DSS\DA_Nhom12\tests\test_refinement.py", line 53, in test_residual_rebuilt_each_review_and_adapter_parity
+    score,history=simulate(self.service,'2017-04-01',6,cfg,scenario_provider=provider,decision_observer=observer)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DSS\DA_Nhom12\src\simulation.py", line 75, in simulate
+    'avg_inventory':float(np.mean([x['inventory'] for x in history])),
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DSS\DA_Nhom12\src\simulation.py", line 75, in <listcomp>
+    'avg_inventory':float(np.mean([x['inventory'] for x in history])),
+                                   ~^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.027s
+
+FAILED (errors=1)

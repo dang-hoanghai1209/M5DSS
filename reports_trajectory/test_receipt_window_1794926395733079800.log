@@ -1,0 +1,28 @@
+test_arriving_today_counts_once (test_receipt_window.ReceiptWindowTests.test_arriving_today_counts_once) ... ok
+test_first_day_outside_protection_does_not_count (test_receipt_window.ReceiptWindowTests.test_first_day_outside_protection_does_not_count) ... FAIL
+test_inside_forecast_but_outside_protection (test_receipt_window.ReceiptWindowTests.test_inside_forecast_but_outside_protection) ... ok
+test_last_day_in_protection_counts (test_receipt_window.ReceiptWindowTests.test_last_day_in_protection_counts) ... ok
+test_missing_receipt_date_is_rejected (test_receipt_window.ReceiptWindowTests.test_missing_receipt_date_is_rejected) ... ok
+test_outside_forecast (test_receipt_window.ReceiptWindowTests.test_outside_forecast) ... FAIL
+test_received_order_is_excluded (test_receipt_window.ReceiptWindowTests.test_received_order_is_excluded) ... ok
+
+======================================================================
+FAIL: test_first_day_outside_protection_does_not_count (test_receipt_window.ReceiptWindowTests.test_first_day_outside_protection_does_not_count)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\DSS\DA_Nhom12\tests\test_receipt_window.py", line 31, in test_first_day_outside_protection_does_not_count
+    self.assertIn('không trừ', row.reason)
+AssertionError: 'không trừ' not found in 'service=140; safety=0; requested=140; cấp=140; giảm thiếu danh định=140.000; PRE_LEAD_LOSS'
+
+======================================================================
+FAIL: test_outside_forecast (test_receipt_window.ReceiptWindowTests.test_outside_forecast)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\DSS\DA_Nhom12\tests\test_receipt_window.py", line 40, in test_outside_forecast
+    self.assertIn('ngoài cả kỳ dự báo', row.reason)
+AssertionError: 'ngoài cả kỳ dự báo' not found in 'service=140; safety=0; requested=140; cấp=140; giảm thiếu danh định=140.000; PRE_LEAD_LOSS'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.252s
+
+FAILED (failures=2)

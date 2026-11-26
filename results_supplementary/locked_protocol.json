@@ -1,0 +1,42 @@
+{
+  "label": "POST-EVALUATION diagnostics; not independent evaluation; no default reselection",
+  "start": "2017-10-01",
+  "days": 30,
+  "budget_factor": 0.7,
+  "factors": {
+    "need": [
+      "aggregate",
+      "path"
+    ],
+    "buffer": [
+      "none",
+      "legacy"
+    ],
+    "priority": [
+      "pre",
+      "post"
+    ]
+  },
+  "allocation": "Cân đối",
+  "model": "unchanged HGB120_train2016_v2",
+  "settings": {
+    "lead": 7,
+    "review": 7,
+    "z": 1.645,
+    "budget": 3000000000,
+    "fee": 20000,
+    "demand_factor": 1.0,
+    "allocation": "Cân đối",
+    "holding_rate": 0.001,
+    "shortage_rate": 0.5,
+    "safety_mode": "none",
+    "alpha": 0.9
+  },
+  "initial_stock_days": 14,
+  "initial_pipeline": "empty",
+  "external_conditions": "identical actual demand, model, inventory rule, prices, capacity, review dates and cash limit",
+  "aggregate_buffer": "max(0,ceil(D_H+ceil(z*sigma*sqrt(H))-IP_H))",
+  "path_buffer": "service_need+ceil(z*sigma*sqrt(H))",
+  "caveat": "Two different buffer placements, neither a calibrated policy. Interaction includes formula placement.",
+  "selection": "none: default remains locked V1 Cân đối / safety none"
+}

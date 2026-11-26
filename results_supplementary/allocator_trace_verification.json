@@ -1,0 +1,7 @@
+{
+  "match_published": true,
+  "decisions": 5,
+  "metrics_compared": 6,
+  "protected": 20,
+  "default_reselected": false
+}

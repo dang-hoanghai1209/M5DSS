@@ -1,0 +1,9 @@
+case,demand_balance,stock_balance,budget,cost_sum
+Base Fixed,PASS,PASS,PASS,PASS
+Base DSS,PASS,PASS,PASS,PASS
+DemandPlus20 Fixed,PASS,PASS,PASS,PASS
+DemandPlus20 DSS,PASS,PASS,PASS,PASS
+LeadTime10 Fixed,PASS,PASS,PASS,PASS
+LeadTime10 DSS,PASS,PASS,PASS,PASS
+BudgetMinus30 Fixed,PASS,PASS,PASS,PASS
+BudgetMinus30 DSS,PASS,PASS,PASS,PASS

@@ -1,0 +1,149 @@
+{
+  "schema": "decision-inputs-1",
+  "origin": "2017-04-01",
+  "pairs": [
+    [
+      1,
+      1
+    ]
+  ],
+  "prediction": [
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ],
+    [
+      20.0
+    ]
+  ],
+  "sigma": [
+    0.0
+  ],
+  "inventory": [
+    {
+      "store": 1,
+      "item": 1,
+      "on_hand": 60
+    }
+  ],
+  "orders": [
+    {
+      "store": 1,
+      "item": 1,
+      "qty": 300,
+      "expected_at": "2017-04-14",
+      "status": "open"
+    }
+  ],
+  "settings": {
+    "lead": 7,
+    "review": 7,
+    "z": 0,
+    "budget": 1000000000.0,
+    "fee": 0,
+    "demand_factor": 1.0,
+    "allocation": "Phản thực tế",
+    "holding_rate": 0.001,
+    "shortage_rate": 0.5,
+    "safety_mode": "none",
+    "alpha": 0.9
+  },
+  "model_metadata": {
+    "model_version": "synthetic-constant20-not-HGB"
+  },
+  "catalog": [
+    {
+      "store": 1,
+      "item": 1,
+      "unit_cost": 11000,
+      "capacity": 280,
+      "mean_reference": 20.0,
+      "mean28": 20.0
+    }
+  ],
+  "policy_version": "trajectory-1",
+  "scenario": null
+}

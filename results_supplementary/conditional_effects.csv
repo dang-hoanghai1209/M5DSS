@@ -1,0 +1,13 @@
+factor,conditions,delta_operating_cost,delta_lost_units,delta_purchase,direction
+need_mode,"{'buffer_mode': 'legacy', 'priority_mode': 'post'}",-617216.0,-117,1881000.0,path minus aggregate
+need_mode,"{'buffer_mode': 'legacy', 'priority_mode': 'pre'}",-1186545.0,-217,1869000.0,path minus aggregate
+need_mode,"{'buffer_mode': 'none', 'priority_mode': 'post'}",-292091.0,-5,-4000.0,path minus aggregate
+need_mode,"{'buffer_mode': 'none', 'priority_mode': 'pre'}",-963313.0,-102,-24000.0,path minus aggregate
+buffer_mode,"{'need_mode': 'aggregate', 'priority_mode': 'post'}",-168002525.0,-23713,347318000.0,legacy minus none
+buffer_mode,"{'need_mode': 'aggregate', 'priority_mode': 'pre'}",-168347538.0,-23833,347320000.0,legacy minus none
+buffer_mode,"{'need_mode': 'path', 'priority_mode': 'post'}",-168327650.0,-23825,349203000.0,legacy minus none
+buffer_mode,"{'need_mode': 'path', 'priority_mode': 'pre'}",-168570770.0,-23948,349213000.0,legacy minus none
+priority_mode,"{'need_mode': 'aggregate', 'buffer_mode': 'legacy'}",-364953.0,-31,-15000.0,post minus pre
+priority_mode,"{'need_mode': 'aggregate', 'buffer_mode': 'none'}",-709966.0,-151,-13000.0,post minus pre
+priority_mode,"{'need_mode': 'path', 'buffer_mode': 'legacy'}",204376.0,69,-3000.0,post minus pre
+priority_mode,"{'need_mode': 'path', 'buffer_mode': 'none'}",-38744.0,-54,7000.0,post minus pre

@@ -1,0 +1,22 @@
+{
+  "path": "reports_refinement\\Report_Trajectory_1_1_UNRENDERED.docx",
+  "created": true,
+  "structural_checks": true,
+  "authoring": "native Windows fallback python-docx; workspace dependency loader unavailable",
+  "marker": "C:\\Users\\dangh\\.codex\\plugins\\cache\\openai-primary-runtime\\documents\\26.1013.11914\\skills\\documents\\container_tools\\mark_artifact_operation_started.mjs",
+  "marker_exit_code": 0,
+  "renderer_command": [
+    "C:\\Users\\dangh\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "C:\\Users\\dangh\\.codex\\plugins\\cache\\openai-primary-runtime\\documents\\26.1013.11914\\skills\\documents\\render_docx.py",
+    "D:\\DSS\\DA_Nhom12\\reports_refinement\\Report_Trajectory_1_1_UNRENDERED.docx",
+    "--output_dir",
+    "D:\\DSS\\DA_Nhom12\\reports_refinement\\word_render",
+    "--emit_pdf"
+  ],
+  "renderer_log": "word_render_update.log",
+  "renderer_exit_code": 1,
+  "rendered_pages": 0,
+  "visually_checked_pages": 0,
+  "complete": false,
+  "missing_dependencies": "LibreOffice soffice.exe not found on PATH; PDF/PNG stage not reached, Poppler availability not established; no desktop Word used"
+}

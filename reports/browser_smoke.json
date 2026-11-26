@@ -1,0 +1,30 @@
+[
+  {
+    "flow": "overview",
+    "result": "PASS"
+  },
+  {
+    "flow": "forecast",
+    "result": "PASS"
+  },
+  {
+    "flow": "inventory",
+    "result": "PASS"
+  },
+  {
+    "flow": "plan",
+    "result": "PASS"
+  },
+  {
+    "flow": "change_budget_export_500_rows",
+    "result": "PASS"
+  },
+  {
+    "flow": "approve_once_and_invalidate",
+    "result": "PASS"
+  },
+  {
+    "flow": "run_fixed_dss_in_browser",
+    "result": "PASS"
+  }
+]

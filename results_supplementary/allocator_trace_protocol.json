@@ -1,0 +1,10 @@
+{
+  "label": "POST-EVALUATION one-case replay; not reselection",
+  "start": "2017-10-01",
+  "days": 30,
+  "budget_factor": 0.7,
+  "allocation": "Ph\u1ea3n th\u1ef1c t\u1ebf",
+  "safety": "none",
+  "model": "unchanged HGB120",
+  "purpose": "inspect objective gains, fees and nonpositive stopping; same published V2 case"
+}

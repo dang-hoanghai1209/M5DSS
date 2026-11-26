@@ -1,0 +1,15 @@
+test_equivalent_to_original_arithmetic (test_trajectory.KernelTests.test_equivalent_to_original_arithmetic) ... ok
+test_random_minimality_conservation_monotonicity (test_trajectory.KernelTests.test_random_minimality_conservation_monotonicity) ... ok
+test_receipt_boundaries (test_trajectory.KernelTests.test_receipt_boundaries) ... ok
+test_required_A_B (test_trajectory.KernelTests.test_required_A_B) ... ok
+test_atomic_rollback_mid_transaction (test_trajectory.StorageSafetyTests.test_atomic_rollback_mid_transaction) ... ok
+test_boundary_and_repeat (test_trajectory.StorageSafetyTests.test_boundary_and_repeat) ... ok
+test_connection_closed (test_trajectory.StorageSafetyTests.test_connection_closed) ... ok
+test_negative_offset_and_invalid_inputs (test_trajectory.StorageSafetyTests.test_negative_offset_and_invalid_inputs) ... ok
+test_parallel_approval_same_revision (test_trajectory.StorageSafetyTests.test_parallel_approval_same_revision) ... ok
+test_revalidate_tampered_draft (test_trajectory.StorageSafetyTests.test_revalidate_tampered_draft) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.058s
+
+OK

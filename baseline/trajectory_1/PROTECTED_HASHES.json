@@ -1,0 +1,22 @@
+{
+  "results_trajectory/calibration_diagnostics.csv": "4dceb6c8102ba849daa7026c15db15f7e95888b5c7856476eae2e3c8ccd6e746",
+  "results_trajectory/daily_history.csv": "c2df13e50b86bd8e0bcd325fbaa5a49a7cea86d4992b4d754c8e3bdb86bc6b63",
+  "results_trajectory/development.csv": "cd4b82261ac585966b26dc72f3bac1bfa7dbedcbdda511bc3185d2c9c40f8607",
+  "results_trajectory/development_selection.json": "afa326737e43042f3264b649811d7d90ee158dbc24e9c2b456ee16970ead1327",
+  "results_trajectory/evaluation.csv": "25af0d8dcab4c817679d35ef13e6fae88a77d0b2cb7903447edb5da7e586505d",
+  "results_trajectory/example_daily_trace.csv": "df8e0b6229b4ec0cb6a663396df611da5063bffc1fc3788a82b016d35e812d94",
+  "results_trajectory/example_decision.csv": "57f1e308dcd85d2af4c5b714c7df7f925c677ba3886cc7aedf44ca17a38c1fe0",
+  "results_trajectory/example_inputs.json": "660cf08221826f4625c7b9c460120a3d0dfea9a1f2bd67d6c8243248eaa7c20a",
+  "results_trajectory/execution.log": "51fa2dc700b2a3e5d7ed58b2e9398beedc576cb37a233d8b1995567dea7202e6",
+  "results_trajectory/exhaustive_reference.csv": "f9c5acbb31bfbe4a390c9f38c69dc38cafe7cb2d64615bbf644a19aca2ec0936",
+  "results_trajectory/locked_protocol.json": "d0c8a971d6cc78174a2f1c531236bd93b7ea35eb75cc91c61d5ac2485cd54435",
+  "results_trajectory/performance.json": "4b6441456202ab101847979a02f09fa6bc618c7394a53c12ef7fa9889823dc77",
+  "results_trajectory/residual_correlations.json": "bad366d19f13051ffe8e49d8f363cd4aec79a4ff4a43405b5ccd609b3aace0ff",
+  "results_trajectory/residual_paths.json": "962a6ac4cefe121d91f9f3cffeae5f73db2740dd83f989582cd3421ed01b44d3",
+  "results_trajectory/residual_paths.npz": "d73e8abbef1a1295e0de02761e0d0e74625c63debc769be7e6f97e23053fa63e",
+  "results_trajectory/sensitivity_stress.csv": "6386ccca02619e64f9b9ad3c9d8d238746df56a03c1cc67a531dff81b9af794f",
+  "results_trajectory/sigma_diagnostics.csv": "375c41098da1d844590221cd1bf70c5285f917c926adeb5e6c321a5784eeb194",
+  "results_trajectory/summary.json": "9a114d6ab7d0231c38a2691519a8cc69ee2977baacf33774460da0a346446c4a",
+  "delivery/DA_Nhom12_trajectory_1.zip": "f25e9a713d9b19c388bde2879886a612d6ddc484c2a08997a6f75f196f75b782",
+  "Report_G12.docx": "2095b0a89a8c0ff95b8082294f01befab7428a856a8e0aede5e14fc73ae93c87"
+}

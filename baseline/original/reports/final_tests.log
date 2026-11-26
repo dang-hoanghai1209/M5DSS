@@ -1,0 +1,267 @@
+test_balanced_allocation (test_core.CoreTests.test_balanced_allocation) ... ok
+test_fee_budget_boundary (test_core.CoreTests.test_fee_budget_boundary) ... ok
+test_forecast_beyond_history (test_core.CoreTests.test_forecast_beyond_history) ... ok
+test_formula_and_capacity (test_core.CoreTests.test_formula_and_capacity) ... ok
+test_invalid_horizon (test_core.CoreTests.test_invalid_horizon) ... ok
+test_invalid_inventory (test_core.CoreTests.test_invalid_inventory) ... ok
+test_late_receipt_does_not_hide_shortage (test_core.CoreTests.test_late_receipt_does_not_hide_shortage) ... ok
+test_no_future_leakage (test_core.CoreTests.test_no_future_leakage) ... ok
+test_order_and_revision_transactions (test_core.CoreTests.test_order_and_revision_transactions) ... ok
+test_receive_once (test_core.CoreTests.test_receive_once) ... ok
+test_zero_budget (test_core.CoreTests.test_zero_budget) ... ok
+test_actor_and_reason_required (test_final.BudgetTests.test_actor_and_reason_required) ... ok
+test_lower_budget_than_spent_rejected (test_final.BudgetTests.test_lower_budget_than_spent_rejected) ... ok
+test_multiple_approvals_do_not_reset_budget (test_final.BudgetTests.test_multiple_approvals_do_not_reset_budget) ... ok
+test_no_double_charge (test_final.BudgetTests.test_no_double_charge) ... ok
+test_reject_does_not_charge_or_create_orders (test_final.BudgetTests.test_reject_does_not_charge_or_create_orders) ... ok
+test_reschedule_invalidates_existing_plan (test_final.BudgetTests.test_reschedule_invalidates_existing_plan) ... ok
+test_revision_blocks_second_simultaneous_draft (test_final.BudgetTests.test_revision_blocks_second_simultaneous_draft) ... ok
+test_snapshot_independence_is_explicit (test_final.BudgetTests.test_snapshot_independence_is_explicit) ... ok
+test_bad_simulation_range_rejected (test_final.PolicyFinalTests.test_bad_simulation_range_rejected) ... ok
+test_budget_reference_uses_only_past (test_final.PolicyFinalTests.test_budget_reference_uses_only_past) ... ok
+test_item_priority_changes_choice (test_final.PolicyFinalTests.test_item_priority_changes_choice) ... ok
+test_marginal_fee_and_budget (test_final.PolicyFinalTests.test_marginal_fee_and_budget) ... ok
+test_marginal_spends_on_avoidable_shortage_before_buffer (test_final.PolicyFinalTests.test_marginal_spends_on_avoidable_shortage_before_buffer) ... ok
+test_shared_simulation_deterministic_and_balanced (test_final.PolicyFinalTests.test_shared_simulation_deterministic_and_balanced) ... ok
+test_arriving_today_counts_once (test_receipt_window.ReceiptWindowTests.test_arriving_today_counts_once) ... ok
+test_first_day_outside_protection_does_not_count (test_receipt_window.ReceiptWindowTests.test_first_day_outside_protection_does_not_count) ... ok
+test_inside_forecast_but_outside_protection (test_receipt_window.ReceiptWindowTests.test_inside_forecast_but_outside_protection) ... ok
+test_last_day_in_protection_counts (test_receipt_window.ReceiptWindowTests.test_last_day_in_protection_counts) ... ok
+test_missing_receipt_date_is_rejected (test_receipt_window.ReceiptWindowTests.test_missing_receipt_date_is_rejected) ... ok
+test_outside_forecast (test_receipt_window.ReceiptWindowTests.test_outside_forecast) ... ok
+test_received_order_is_excluded (test_receipt_window.ReceiptWindowTests.test_received_order_is_excluded) ... ok
+test_all_pages (test_ui.UiTests.test_all_pages) ... 2026-11-08 10:52:00.043 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-08 10:52:01.719 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:01.722 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:01.942 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.130 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.235 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.238 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.343 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.345 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.545 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+test_approve_plan_once (test_ui.UiTests.test_approve_plan_once) ... 2026-11-08 10:52:02.548 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-08 10:52:02.683 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.685 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.767 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.769 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.950 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.972 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.974 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:02.975 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.053 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.126 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.149 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.151 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.151 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+test_future_forecast (test_ui.UiTests.test_future_forecast) ... 2026-11-08 10:52:03.158 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-08 10:52:03.292 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.294 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.496 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.498 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.630 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+test_plan_and_invalidation (test_ui.UiTests.test_plan_and_invalidation) ... 2026-11-08 10:52:03.652 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-08 10:52:03.757 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.760 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.833 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.835 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:03.983 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.010 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.011 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.012 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.161 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.181 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.183 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.184 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.260 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.262 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+test_simulation_executes (test_ui.UiTests.test_simulation_executes) ... 2026-11-08 10:52:04.264 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-11-08 10:52:04.376 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:04.378 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-11-08 10:52:05.272 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 5.527s
+
+OK

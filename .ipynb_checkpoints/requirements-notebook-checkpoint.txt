@@ -1,0 +1,5 @@
+-r requirements.txt
+jupyterlab
+nbformat==5.11.1
+ipykernel
+ipython

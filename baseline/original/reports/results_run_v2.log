@@ -1,0 +1,20 @@
+Training and evaluating forecast models...
+Development 2016-04-01 Ưu tiên rủi ro 0.6672172229183279
+Development 2016-04-01 Cân đối 0.686834783116028
+Development 2016-04-01 Lợi ích biên 0.6533096580253877
+Development 2016-10-01 Ưu tiên rủi ro 0.7913331096506165
+Development 2016-10-01 Cân đối 0.8153530084201368
+Development 2016-10-01 Lợi ích biên 0.8010430752214628
+Final 2017-04-01 Base
+Final 2017-04-01 DemandPlus20
+Final 2017-04-01 LeadTime10
+Final 2017-04-01 BudgetMinus30
+Final 2017-07-01 Base
+Final 2017-07-01 DemandPlus20
+Final 2017-07-01 LeadTime10
+Final 2017-07-01 BudgetMinus30
+Final 2017-10-01 Base
+Final 2017-10-01 DemandPlus20
+Final 2017-10-01 LeadTime10
+Final 2017-10-01 BudgetMinus30
+Completed, selected: Cân đối seconds 38.87999653816223

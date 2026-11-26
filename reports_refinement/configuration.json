@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "policy": "trajectory",
+    "allocation": "Cân đối",
+    "safety_mode": "none",
+    "model": "HGB120",
+    "model_version": "HGB120_train2016_v2",
+    "sources": {
+      "policy": "design: consistent lost sales",
+      "allocation": "locked Q2 development V1 vs V2 only",
+      "safety_mode": "locked nominal ablation/design; NOT selected to beat V0",
+      "model": "unchanged packaged HGB120"
+    }
+  },
+  "versions": {
+    "release_version": "trajectory-1.1",
+    "policy_version": "trajectory-1",
+    "allocation_version": "balanced-risk-1",
+    "model_version": "HGB120_train2016_v2",
+    "calibration_version": "none",
+    "result_schema_version": "trajectory-results-2"
+  }
+}

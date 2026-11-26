@@ -1,0 +1,26 @@
+{
+  "version": "v2.0",
+  "selected_allocation": "Cân đối",
+  "selection_criterion": "lowest summed operating cost on two development windows under 70% budget",
+  "development_starts": [
+    "2016-04-01",
+    "2016-10-01"
+  ],
+  "development_days": 90,
+  "development_model_trained_until": "2015-12-31",
+  "development_sigma": "Jan 1-30 2016 only",
+  "final_starts": [
+    "2017-04-01",
+    "2017-07-01",
+    "2017-10-01"
+  ],
+  "final_days": [
+    91,
+    90,
+    90
+  ],
+  "caveat": "2017 Q2 policy outcomes and quarterly forecast metrics were already inspected in progress I. Q3/Q4 are new policy simulation windows, not a wholly untouched dataset. No v2 selection uses these final policy outcomes.",
+  "item_weights": "all 1, no business criticality evidence; configurable in Python API",
+  "reference": "previous calendar-year average, fixed orders ceil(7*mu), inventory ceil(14*mu)",
+  "fixed_allocation": "risk greedy for all comparisons; not switched with DSS method"
+}

@@ -1,0 +1,446 @@
+import os
+os.environ.setdefault('OMP_NUM_THREADS','4')
+from dataclasses import replace,asdict
+from datetime import date
+import json,hashlib
+import numpy as np
+import pandas as pd
+import streamlit as st
+import altair as alt
+from src.data import ROOT,load_sales,to_wide,csv_bytes
+from src.forecast import ForecastService,metrics
+from src.policy import Settings,catalog,plan,default_budget
+from src.storage import Repository
+from src.simulation import compare
+from src.provenance import capture
+from src.uncertainty import load_scenarios
+
+PROTOCOL_PATH=ROOT/'results_trajectory/development_selection.json'
+SELECTED_ALLOCATION=json.loads(PROTOCOL_PATH.read_text(encoding='utf-8'))['selected_allocation'] if PROTOCOL_PATH.exists() else 'Cân đối'
+ALLOCATION_OPTIONS=[SELECTED_ALLOCATION]+[m for m in ['Phản thực tế','Lợi ích biên','Cân đối','Ưu tiên rủi ro'] if m!=SELECTED_ALLOCATION]
+
+st.set_page_config(page_title='Bổ sung hàng hóa · DSS',page_icon='📦',layout='wide',initial_sidebar_state='expanded')
+st.markdown("""
+<style>
+.block-container{padding-top:2rem;max-width:1440px}
+h1{font-weight:750;letter-spacing:-.035em}
+[data-testid="stMetric"]{background:white;border:1px solid #E0E7ED;border-radius:12px;padding:14px}
+[data-testid="stSidebar"]{border-right:1px solid #E0E7ED}
+.stButton>button[kind="primary"]{border-radius:8px}
+</style>""",unsafe_allow_html=True)
+
+@st.cache_data(show_spinner=False)
+def dataset():
+    frame=load_sales();return frame,to_wide(frame)
+
+@st.cache_resource(show_spinner='Đang nạp mô hình dự báo…')
+def forecast_service():
+    return ForecastService.from_disk(dataset()[1])
+
+@st.cache_data(show_spinner=False)
+def forecast_frame(origin,horizon,method):
+    return forecast_service().frame(origin,horizon,method)
+
+def n(value):return f'{value:,.0f}'.replace(',','.')
+def money(value):return f'{value/1e6:,.1f}'.replace(',','X').replace('.',',').replace('X','.')+' tr. đ'
+def filter_rows(frame,store,item):
+    x=frame
+    if store!='Tất cả':x=x[x.store==store]
+    if item!='Tất cả':x=x[x.item==item]
+    return x
+
+def line_chart(frame,x,y,color=None,height=300):
+    enc={'x':alt.X(x,axis=alt.Axis(title=None)),'y':alt.Y(y,axis=alt.Axis(title=None))}
+    if color:enc['color']=alt.Color(color,legend=alt.Legend(title=None))
+    return alt.Chart(frame).mark_line(strokeWidth=2).encode(**enc).properties(height=height)
+
+def show_table(frame,**kwargs):
+    st.dataframe(frame,hide_index=True,use_container_width=True,**kwargs)
+
+def settings_form(default_budget):
+    with st.form('policy_settings'):
+        a,b,c=st.columns(3)
+        L=a.number_input('Thời gian giao hàng (ngày)',1,21,7,key='lead')
+        R=b.number_input('Chu kỳ xem xét (ngày)',1,14,7,key='review')
+        z=c.number_input('Hệ số dự phòng z',0.,3.,1.645,step=.1,format='%.3f',key='z')
+        a,b,c=st.columns(3)
+        budget=a.number_input('Ngân sách chung / kỳ (VND)',min_value=0.,value=float(default_budget),step=10000000.,format='%.0f',key='budget')
+        fee=b.number_input('Phí mỗi dòng đặt hàng (VND)',0.,1000000.,20000.,step=1000.,key='fee')
+        factor=c.number_input('Hệ số nhu cầu dự kiến',.1,3.,1.,step=.1,key='factor')
+        mode=st.selectbox('Cách phân bổ ngân sách',ALLOCATION_OPTIONS,key='allocation')
+        safety=st.selectbox('Dự phòng', ['none','legacy_margin','residual'],key='safety_mode',help='none: danh định. legacy_margin: cộng ceil(z*sigma*sqrt(H)) vào service_need, chưa hiệu chỉnh. residual: chỉ dùng artifact đủ điều kiện, nếu thiếu sẽ fallback có nhãn. Không có mục tiêu tồn cuối kỳ.')
+        submit=st.form_submit_button('Tính phương án nhập hàng',type='primary')
+    return Settings(lead=int(L),review=int(R),z=z,budget=budget,fee=fee,demand_factor=factor,allocation=mode,safety_mode=safety),submit
+
+frame,wide=dataset();service=forecast_service()
+repo=Repository(os.environ.get('DSS_DB_PATH') or None)
+with st.sidebar:
+    st.markdown('### 📦 STORE DSS')
+    st.caption('Phòng thực hành quyết định nhập hàng')
+    page=st.radio('Chức năng',['Tổng quan','Phân tích bán hàng','Dự báo nhu cầu','Tồn kho và đơn chờ',
+                              'Đề xuất nhập hàng','Mô phỏng kịch bản'],key='page')
+    st.divider()
+    origin=st.date_input('Ngày đánh giá',value=date(2017,4,1),min_value=date(2017,1,1),max_value=date(2018,1,1),key='origin')
+    store=st.selectbox('Cửa hàng',['Tất cả']+list(range(1,11)),key='store')
+    item=st.selectbox('Mặt hàng',['Tất cả']+list(range(1,51)),key='item')
+    st.caption('Lịch sử: 2013–2017. Các ngày đánh giá là mốc nghiên cứu, không phải ngày hiện tại.')
+origin=pd.Timestamp(origin);day=origin.strftime('%Y-%m-%d');repo.seed(wide,day)
+revision=repo.rev(day);inventory=repo.inventory(day);orders=repo.orders(day)
+cat=catalog(wide,origin);budget_default=default_budget(wide,origin)
+st.caption('ĐỒ ÁN HỆ HỖ TRỢ QUYẾT ĐỊNH  /  STORE ITEM DEMAND')
+st.title(page)
+st.caption(f'Ngày đánh giá {origin.strftime("%d/%m/%Y")} · 10 cửa hàng · 50 mặt hàng · Mô hình {service.metadata["model_version"]}')
+selected=filter_rows(frame,store,item)
+past=selected[selected.date<origin]
+
+if page=='Tổng quan':
+    st.markdown('#### Từ lịch sử bán hàng đến một kế hoạch nhập có giải thích')
+    a,b,c,d=st.columns(4)
+    a.metric('Bản ghi lịch sử',n(len(frame)));b.metric('Chuỗi dự báo',n(wide.shape[1]))
+    c.metric('Tổng lượng bán 2013–2017',n(frame.sales.sum()))
+    d.metric('Ngày có dữ liệu',n(wide.shape[0]))
+    a,b=st.columns([2,1])
+    with a:
+        st.subheader('Xu hướng bán hàng toàn chuỗi')
+        m=frame.groupby(frame.date.dt.to_period('M')).sales.sum().reset_index()
+        m['date']=m.date.dt.to_timestamp()
+        st.altair_chart(line_chart(m,'date:T','sales:Q'),use_container_width=True)
+    show_table(pd.DataFrame([{'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
+        {'Tệp':'test.csv','Dòng':45000,'Vai trò':'Dự báo 2018; không có nhãn'},
+        {'Tệp':'sample_submission.csv','Dòng':45000,'Vai trò':'Mẫu id/sales; sales=52 không là đáp án'}]))
+    if (ROOT/'results/forecast_metrics.csv').exists():
+        fm=pd.read_csv(ROOT/'results/forecast_metrics.csv')
+        show_table(fm[(fm.split=='test') & (fm.horizon==30)].round(3))
+    else:st.info('Chạy python research.py để tạo kết quả nghiên cứu.')
+
+elif page == 'Phân tích bán hàng':
+    st.info(
+        'Màn hình này chỉ phân tích dữ liệu trước ngày đánh giá '
+        'để cùng mốc thông tin với quyết định.'
+    )
+
+    a, b, c = st.columns(3)
+    a.metric('Lượng bán trong phạm vi', n(past.sales.sum()))
+    b.metric(
+        'Trung bình / mặt hàng / ngày',
+        f'{past.sales.mean():.2f}'
+    )
+    c.metric('Bản ghi', n(len(past)))
+
+    frequency = st.selectbox(
+        'Gộp dữ liệu theo',
+        ['Tuần', 'Ngày', 'Tháng']
+    )
+    freq = {'Tuần': 'W', 'Ngày': 'D', 'Tháng': 'MS'}[frequency]
+
+    g = (
+        past.groupby(pd.Grouper(key='date', freq=freq))
+        .sales.sum()
+        .reset_index()
+    )
+
+    st.altair_chart(
+        line_chart(g, 'date:T', 'sales:Q'),
+        use_container_width=True
+    )
+
+    a, b = st.columns(2)
+
+    with a:
+        st.subheader('Trung bình theo thứ')
+
+        weekday_order = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+
+        g = (
+            past.groupby(past.date.dt.dayofweek)
+            .sales.mean()
+            .rename_axis('weekday')
+            .reset_index()
+        )
+        g['Thứ'] = g['weekday'].map(
+            dict(enumerate(weekday_order))
+        )
+
+        chart = alt.Chart(g).mark_bar().encode(
+            x=alt.X(
+                'Thứ:N',
+                sort=weekday_order,
+                axis=alt.Axis(
+                    title='Thứ trong tuần',
+                    labelAngle=0
+                )
+            ),
+            y=alt.Y(
+                'sales:Q',
+                title='Lượng bán trung bình'
+            ),
+            tooltip=[
+                alt.Tooltip('Thứ:N'),
+                alt.Tooltip(
+                    'sales:Q',
+                    title='Trung bình',
+                    format='.2f'
+                )
+            ]
+        ).properties(height=300)
+
+        st.altair_chart(chart, use_container_width=True)
+
+    with b:
+        st.subheader('Mặt hàng bán nhiều')
+
+        g = (
+            past.groupby('item').sales.sum()
+            .nlargest(10)
+            .rename_axis('item')
+            .reset_index()
+        )
+        g['Mặt hàng'] = g['item'].astype(str)
+        item_order = g['Mặt hàng'].tolist()
+
+        chart = alt.Chart(g).mark_bar().encode(
+            x=alt.X(
+                'Mặt hàng:N',
+                sort=item_order,
+                axis=alt.Axis(
+                    title='Mã mặt hàng',
+                    labelAngle=0
+                )
+            ),
+            y=alt.Y(
+                'sales:Q',
+                title='Tổng lượng bán'
+            ),
+            tooltip=[
+                alt.Tooltip('Mặt hàng:N'),
+                alt.Tooltip(
+                    'sales:Q',
+                    title='Lượng bán',
+                    format=',.0f'
+                )
+            ]
+        ).properties(height=300)
+
+        st.altair_chart(chart, use_container_width=True)
+
+    st.download_button(
+        'Tải thống kê theo mặt hàng',
+        csv_bytes(
+            past.groupby('item').sales
+            .agg(['sum', 'mean', 'std'])
+            .reset_index()
+        ),
+        file_name='thong_ke_mat_hang.csv',
+        mime='text/csv'
+    )
+
+    with st.expander('Kiểm tra cấu trúc và chất lượng'):
+        st.write({
+            'giá_trị_thiếu': int(frame.isna().sum().sum()),
+            'trùng_khóa': int(
+                frame.duplicated(['date', 'store', 'item']).sum()
+            ),
+            'sales_âm': int((frame.sales < 0).sum()),
+            'sales_bằng_0': int((frame.sales == 0).sum())
+        })
+
+        show_table(
+            frame.sales.describe()
+            .to_frame('sales')
+            .reset_index()
+        )
+
+elif page == 'Dự báo nhu cầu':
+    a,b=st.columns(2)
+    horizon=a.selectbox('Kỳ dự báo (ngày)',[7,14,30],index=1,key='forecast_horizon')
+    method=b.selectbox('Phương pháp',['HGB120','Seasonal Naive 7','MA28'],key='method')
+    try:
+        with st.spinner('Đang tính dự báo…'):fc=filter_rows(forecast_frame(day,horizon,method),store,item)
+        a,b,c=st.columns(3)
+        a.metric('Tổng dự báo',n(fc.prediction.sum()))
+        b.metric('Số chuỗi được chọn',n(fc[['store','item']].drop_duplicates().shape[0]))
+        c.metric('Kỳ dự báo',f'{horizon} ngày')
+        chart=fc.groupby('date')[['prediction','actual']].sum(min_count=1).reset_index().melt('date',var_name='Loại',value_name='units')
+        chart['Loại']=chart['Loại'].map({'prediction':'Dự báo','actual':'Thực tế'})
+        st.altair_chart(line_chart(chart,'date:T','units:Q','Loại:N'),use_container_width=True)
+        known=fc.dropna(subset=['actual'])
+        if len(known):
+            st.caption('Sai số minh họa trên dữ liệu lịch sử của bộ lọc hiện tại; không dùng để chọn lại mô hình.')
+            a,b,c=st.columns(3)
+            for col,(name,value) in zip([a,b,c],metrics(known.actual,known.prediction).items()):col.metric(name,f'{value:.2f}')
+        else:st.info('Giai đoạn này không có sales thực tế trong dữ liệu Kaggle để tính sai số.')
+        show_table(fc.round(2))
+        st.download_button('Tải dự báo theo bộ lọc',csv_bytes(fc),f'du_bao_{day}.csv','text/csv')
+    except ValueError as e:st.error(str(e))
+    with st.expander('Học cách dựng phần dự báo'):
+        st.markdown('Xem **src/forecast.py**. Đặc trưng chỉ đọc ngày trước mốc đánh giá; 30 ngày tương lai không dùng nhãn thật. Mô hình huấn luyện đến 2016. Các mã mới hoặc không đủ 392 ngày cần baseline.')
+        st.code('frame → pivot date × (store, item)\nfeature_matrix(history, origin, horizon)\nmodel.predict(X) → forecast theo ngày',language='text')
+
+elif page=='Tồn kho và đơn chờ':
+    st.info('Đây là snapshot mẫu tại ngày '+day+'. Lưu tại máy chạy app; không tự cập nhật sang ngày khác.')
+    st.subheader('Tồn kho có thể chỉnh sửa')
+    visible=filter_rows(inventory,store,item)
+    with st.form('inventory_form'):
+        edited=st.data_editor(visible,disabled=['store','item'],hide_index=True,use_container_width=True,key='editor_'+day+str(revision))
+        save=st.form_submit_button('Lưu tồn kho',type='primary')
+    if save:
+        try:
+            repo.update_inventory(day,edited,list(wide.columns),revision)
+            st.success('Đã lưu tồn kho. Các đề xuất cũ sẽ cần tính lại.');st.rerun()
+        except ValueError as e:st.error(str(e))
+    a,b=st.columns(2)
+    a.download_button('Tải mẫu tồn kho hiện tại',csv_bytes(inventory),'ton_kho.csv','text/csv')
+    upload=b.file_uploader('Nhập tồn kho từ CSV',type=['csv'])
+    if upload and st.button('Lưu CSV tồn kho'):
+        try:
+            imported=pd.read_csv(upload)
+            repo.update_inventory(day,imported,list(wide.columns),revision)
+            st.success('Đã lưu CSV.');st.rerun()
+        except (ValueError,pd.errors.ParserError) as e:st.error(str(e))
+    st.subheader('Đơn hàng đang chờ và đã nhận')
+    show_table(filter_rows(orders,store,item).drop(columns=['as_of'],errors='ignore'))
+    with st.expander('Thêm đơn hàng đang về'):
+        with st.form('new_order'):
+            a,b,c,d=st.columns(4)
+            osel=a.selectbox('Cửa hàng của đơn',list(range(1,11)))
+            isel=b.selectbox('Mặt hàng của đơn',list(range(1,51)))
+            qty=c.number_input('Số lượng',1,100000,100)
+            eta=d.date_input('Ngày dự kiến nhận',value=(origin+pd.Timedelta(days=3)).date(),min_value=origin.date())
+            if st.form_submit_button('Thêm đơn chờ'):
+                try:repo.add_order(day,osel,isel,int(qty),eta,list(wide.columns),revision);st.rerun()
+                except ValueError as e:st.error(str(e))
+    due=orders[(orders.status=='open') & (orders.expected_at<=day)]
+    if len(due):
+        oid=st.selectbox('Đơn đến hạn có thể nhận',due.order_id.tolist())
+        if st.button('Ghi nhận đã nhận hàng'):
+            try:repo.receive(day,oid);st.rerun()
+            except ValueError as e:st.error(str(e))
+    open_orders=orders[orders.status=='open']
+    if len(open_orders):
+        with st.expander('Điều chỉnh lịch nhận đơn chờ'):
+            with st.form('reschedule'):
+                oid2=st.selectbox('Đơn cần sửa ngày nhận',open_orders.order_id.tolist())
+                new_eta=st.date_input('Ngày nhận mới',value=origin.date(),min_value=origin.date())
+                why=st.text_input('Lý do đổi lịch')
+                if st.form_submit_button('Lưu lịch nhận mới'):
+                    try:repo.reschedule(day,oid2,new_eta,revision,why);st.rerun()
+                    except ValueError as e:st.error(str(e))
+    st.caption('Chỉ nhận đơn đến hạn; trạng thái chuyển một lần để tránh cộng tồn hai lần.')
+
+elif page=='Đề xuất nhập hàng':
+    st.caption(f'Phương pháp mặc định được chọn trên dữ liệu phát triển: {SELECTED_ALLOCATION}.')
+    st.caption('Ngân sách tính chung 500 cặp hàng–cửa hàng. Bộ lọc bên trái chỉ thay đổi phần xem và xuất, không thay đổi phạm vi phân bổ.')
+    st.info('Mỗi ngày đánh giá là một phiên ra quyết định độc lập, được coi là ngày đến kỳ xem xét. Không chuyển tồn hoặc ngân sách tự động giữa các snapshot. Mô phỏng mới là luồng vận hành liên tục.')
+    cfg,submit=settings_form(budget_default)
+    spent_before=repo.budget_spent(day)
+    st.caption(f'Đã duyệt trong snapshot này: {money(spent_before)}. Ngân sách nhập là hạn mức tổng, không phải khoản cấp thêm.')
+    sig=json.dumps(asdict(cfg),sort_keys=True)
+    if submit:
+        try:
+            cfg.validate()
+            if cfg.budget<spent_before:raise ValueError('Hạn mức mới thấp hơn số đã duyệt. Không thể hoàn lại ngân sách đã dùng.')
+            available_cfg=replace(cfg,budget=cfg.budget-spent_before)
+            with st.spinner('Đang dự báo và lập kế hoạch…'):
+                pred=service.predict(origin,30)
+                scenarios=load_scenarios(ROOT/'results_trajectory/residual_paths.npz',pred*cfg.demand_factor,origin,list(wide.columns)) if cfg.safety_mode=='residual' else None
+                result,info=plan(wide,origin,pred,service.sigma,inventory,orders,available_cfg,scenario_set=scenarios)
+            provenance=capture(wide,origin,pred,service.sigma,inventory,orders,available_cfg,service.metadata,scenarios)
+            run=repo.save_run(day,revision,{**asdict(available_cfg),'budget_total':cfg.budget,'budget_spent_before':spent_before,'model_version':service.metadata['model_version'],'provenance':provenance,'calibration_version':info['calibration_version'],'policy_version':'trajectory-1'},result)
+            result['run_id']=run;result['origin']=day
+            result['model_version']=service.metadata['model_version'];result['policy_version']='trajectory-1'
+            result['budget_total']=cfg.budget;result['budget_available']=available_cfg.budget
+            st.session_state['last_plan']={'origin':day,'revision':revision,'signature':sig,'result':result,'info':info,'run':run}
+        except ValueError as e:st.error(str(e))
+    saved=st.session_state.get('last_plan')
+    if saved and saved['origin']==day:
+        stale=(saved['revision']!=repo.rev(day) or saved['signature']!=sig or saved.get('rejected',False))
+        if stale:st.warning('Kết quả đã cũ do dữ liệu/tham số thay đổi. Nhấn Tính phương án để cập nhật.')
+        result=saved['result'];info=saved['info']
+        a,b,c,d=st.columns(4)
+        a.metric('Cảnh báo cao',n((result.alert=='Cao').sum()))
+        b.metric('Lượng đề xuất toàn chuỗi',n(result.quantity.sum()))
+        c.metric('Mua hàng + phí đặt',money(info['spent']))
+        d.metric('Ngân sách còn',money(info['remaining']))
+        x=filter_rows(result,store,item)
+        alert=st.multiselect('Lọc mức cảnh báo',['Cao','Trung bình','Thấp'],default=['Cao','Trung bình','Thấp'])
+        x=x[x.alert.isin(alert)].sort_values(['priority','need'],ascending=False)
+        st.caption('Quỹ đạo lost sales; nhận hàng trước nhu cầu. Unfunded là yêu cầu chưa cấp, không mặc định chỉ do ngân sách. Thấp không phải cam kết hết rủi ro thực tế. Dự báo vẫn là HGB120; z chỉ dùng trong legacy_margin.')
+        columns=['store','item','alert','alert_pre_lead','alert_post_plan','on_hand','on_order','service_need','safety_increment','need','requested','quantity','capacity_gap','unallocated','lost_before_lead','lost_after_lead_before','lost_after_lead_after','lost_reduction','end_inventory_before','end_inventory_after','first_shortage_before','first_shortage_after','reason']
+        show_table(x[columns])
+        st.download_button('Xuất đề xuất đang xem',csv_bytes(x),f'de_xuat_dang_xem_{day}.csv','text/csv',disabled=stale)
+        st.download_button('Xuất toàn bộ kế hoạch',csv_bytes(result),f'ke_hoach_toan_chuoi_{day}.csv','text/csv',disabled=stale)
+        st.caption('Xác nhận bên dưới tạo đơn chờ cho TOÀN BỘ kế hoạch, không chỉ các dòng đang lọc. Không gửi đơn đến nhà cung cấp.')
+        actor=st.text_input('Người phê duyệt',value='Đặng Hoàng Hải',key='approver')
+        note=st.text_input('Lý do quyết định',value='Đã xem cảnh báo và giới hạn ngân sách',key='approval_note')
+        if st.button('Xác nhận kế hoạch vào đơn chờ cục bộ',type='primary',disabled=stale or result.quantity.sum()==0):
+            try:
+                count=repo.approve(saved['run'],actor,note)
+                st.success(f'Đã tạo {count} dòng đơn chờ. Không có giao dịch mua hàng thực tế.');st.rerun()
+            except ValueError as e:st.error(str(e))
+        if st.button('Từ chối phương án',disabled=stale):
+            try:
+                repo.reject(saved['run'],actor,note);saved['rejected']=True;st.rerun()
+            except ValueError as e:st.error(str(e))
+        with st.expander('Giải thích từng mặt hàng và công thức'):
+            st.latex(r'q_{service}=\left\lceil\sum_{k=L}^{H-1} lost_k(q=0)\right\rceil')
+            st.caption('Phản thực tế: giảm penalty thiếu sau ETA trừ tăng holding và phí mở dòng, trên cùng các kịch bản. Tiền mua là ràng buộc tiền mặt; không phải lợi nhuận. Không có b/lambda tồn cuối kỳ. Cân đối/rủi ro dùng need mới; Lợi ích biên giữ heuristic legacy để đối chiếu. Các trường legacy_*, rop/target/safety_stock chỉ là chẩn đoán công thức cũ, không điều khiển need mới. first_shortage và projected_stock là alias BEFORE.')
+            if len(x):
+                keys=[f'{int(r.store)} / {int(r.item)}' for r in x.itertuples()]
+                choice=st.selectbox('Cửa hàng / mặt hàng',keys)
+                detail=x.iloc[keys.index(choice)]
+                st.write(detail['reason'])
+                j=list(wide.columns).index((int(detail['store']),int(detail['item'])))
+                H=cfg.lead+cfg.review
+                path=pd.DataFrame({'date':pd.date_range(day,periods=H),'Trước':info['projected_stock_before'][:H,j],'Sau':info['projected_stock_after'][:H,j]}).melt('date',var_name='Phương án',value_name='Tồn cuối ngày')
+                st.altair_chart(line_chart(path,'date:T','Tồn cuối ngày:Q','Phương án:N'),use_container_width=True)
+                show_table(detail.to_frame('Giá trị').astype(str).reset_index())
+    else:
+        st.info('Nhấn Tính phương án để tạo một kế hoạch có dữ liệu và tham số được lưu theo phiên bản.')
+    with st.expander('Lịch sử kế hoạch và nhật ký'):
+        show_table(repo.runs());show_table(repo.log())
+
+elif page=='Mô phỏng kịch bản':
+    st.markdown('So sánh **nhập cố định** và **DSS** với cùng nhu cầu, tồn khởi tạo, ngân sách và chi phí. Không dùng snapshot chỉnh sửa ở màn hình tồn kho; mô phỏng tự khởi tạo 14 ngày bán trung bình của năm trước kỳ. Fixed dùng lượng 7 ngày trung bình năm trước; ngân sách và giới hạn cung ứng cùng cấu hình nghiên cứu v2.')
+    with st.form('simulation_form'):
+        a,b,c=st.columns(3)
+        start=a.date_input('Ngày bắt đầu mô phỏng',date(2017,4,1),min_value=date(2017,1,1),max_value=date(2017,12,1))
+        days=b.selectbox('Số ngày mô phỏng',[30,60,90,91],index=0)
+        scenario=c.selectbox('Kịch bản',['Cơ sở','Nhu cầu tăng 20%','Giao hàng chậm','Ngân sách giảm 30%','Tùy chỉnh'])
+        a,b,c=st.columns(3)
+        lead=a.number_input('Lead time mô phỏng',1,21,7)
+        budget_multiplier=b.number_input('Tỷ lệ ngân sách cơ sở',min_value=0.,max_value=3.,value=1.,step=.1,
+            help='Cơ sở = 1,10 × tổng nhu cầu 7 ngày trung bình năm trước × giá nhập. Tính theo ngày bắt đầu mô phỏng, không theo sidebar.')
+        budget=default_budget(wide,pd.Timestamp(start))*budget_multiplier
+        st.caption(f'Ngân sách cơ sở đã điều chỉnh: {money(budget)} / kỳ 7 ngày; gồm mua hàng và phí đặt.')
+        shock=c.number_input('Hệ số nhu cầu thực tế',.1,3.,1.,step=.1)
+        mode=st.selectbox('Phân bổ khi mô phỏng',ALLOCATION_OPTIONS,key='sim_mode')
+        run=st.form_submit_button('Chạy so sánh hai chính sách',type='primary')
+    simsignature=json.dumps([str(start),days,scenario,lead,budget,shock,mode])
+    if run:
+        try:
+            actual=1.2 if scenario=='Nhu cầu tăng 20%' else shock if scenario=='Tùy chỉnh' else 1.
+            simlead=10 if scenario=='Giao hàng chậm' else int(lead)
+            simbudget=budget*.7 if scenario=='Ngân sách giảm 30%' else budget
+            config=Settings(lead=simlead,budget=simbudget,allocation=mode)
+            with st.spinner('Đang chạy hai chính sách theo từng ngày…'):
+                scores,history=compare(service,pd.Timestamp(start),int(days),config,actual)
+            st.session_state['simulation']=(simsignature,scores,history,asdict(config),actual)
+        except ValueError as e:st.error(str(e))
+    if 'simulation' in st.session_state:
+        saved_sig,scores,history,params,actual=st.session_state['simulation']
+        sim_stale=saved_sig!=simsignature
+        if sim_stale:st.warning('Tham số đã đổi. Chạy lại để cập nhật; bảng dưới vẫn là lần chạy trước.')
+        a,b,c=st.columns(3);fixed,dss=scores.iloc[0],scores.iloc[1]
+        a.metric('Đáp ứng Fixed',f'{100*fixed.fill_rate:.2f}%')
+        b.metric('Đáp ứng DSS',f'{100*dss.fill_rate:.2f}%',f'{100*(dss.fill_rate-fixed.fill_rate):+.2f} điểm %')
+        c.metric('Chi phí vận hành DSS',money(dss.operating_cost))
+        show_table(scores)
+        tabs=st.tabs(['Tồn kho theo ngày','Thiếu hàng tích lũy','Giả định lần chạy'])
+        with tabs[0]:st.altair_chart(line_chart(history,'date:T','inventory:Q','policy:N'),use_container_width=True)
+        with tabs[1]:
+            h=history.copy();h['lost_cumulative']=h.groupby('policy').lost.cumsum()
+            st.altair_chart(line_chart(h,'date:T','lost_cumulative:Q','policy:N'),use_container_width=True)
+        with tabs[2]:st.json({**params,'actual_demand_factor':actual})
+        st.download_button('Tải chỉ tiêu mô phỏng',csv_bytes(scores),'ket_qua_mo_phong.csv','text/csv',disabled=sim_stale)
+        st.download_button('Tải diễn biến theo ngày',csv_bytes(history),'dien_bien_ton_kho.csv','text/csv',disabled=sim_stale)
+    st.caption('Cú sốc nhu cầu chỉ tác động nhu cầu thực, không báo trước cho mô hình. Operating cost không gồm tiền mua; cash outflow = tiền mua + phí. Không có doanh thu/giá trị thu hồi nên không gọi là lợi nhuận. Mô phỏng cấp ngân sách mỗi review, không rollover; app cộng ledger trong snapshot. Engine trajectory-1 dùng chung với notebook 02; results/ và notebook 01 là lịch sử v2. DSS không được bảo đảm tốt hơn Fixed.')

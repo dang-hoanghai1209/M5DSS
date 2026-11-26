@@ -1,0 +1,17 @@
+[
+  {
+    "lag": 1,
+    "correlation": 0.03445779895360501,
+    "warning": "pooled overlapping observations, descriptive only"
+  },
+  {
+    "lag": 2,
+    "correlation": 0.03063288397373797,
+    "warning": "pooled overlapping observations, descriptive only"
+  },
+  {
+    "lag": 7,
+    "correlation": 0.06836274107674835,
+    "warning": "pooled overlapping observations, descriptive only"
+  }
+]

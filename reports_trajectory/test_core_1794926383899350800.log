@@ -1,0 +1,16 @@
+test_balanced_allocation (test_core.CoreTests.test_balanced_allocation) ... ok
+test_fee_budget_boundary (test_core.CoreTests.test_fee_budget_boundary) ... ok
+test_forecast_beyond_history (test_core.CoreTests.test_forecast_beyond_history) ... ok
+test_formula_and_capacity (test_core.CoreTests.test_formula_and_capacity) ... ok
+test_invalid_horizon (test_core.CoreTests.test_invalid_horizon) ... ok
+test_invalid_inventory (test_core.CoreTests.test_invalid_inventory) ... ok
+test_late_receipt_does_not_hide_shortage (test_core.CoreTests.test_late_receipt_does_not_hide_shortage) ... ok
+test_no_future_leakage (test_core.CoreTests.test_no_future_leakage) ... ok
+test_order_and_revision_transactions (test_core.CoreTests.test_order_and_revision_transactions) ... ok
+test_receive_once (test_core.CoreTests.test_receive_once) ... ok
+test_zero_budget (test_core.CoreTests.test_zero_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.038s
+
+OK

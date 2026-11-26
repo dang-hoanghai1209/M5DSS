@@ -5,3 +5,7 @@ runtime/
 /data_m5/
 /models_m5/
 /results_m5/
+/models_m5_steps_4_6_v1/
+/results_m5_steps_4_6_v1/forecast_predictions.csv
+/results_m5_steps_4_6_v1/simulation_history.csv
+/results_m5_steps_4_6_v1/execution.log

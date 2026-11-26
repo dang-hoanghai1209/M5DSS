@@ -1,0 +1,350 @@
+{
+  "version": "m5-steps-4-6-v1",
+  "locked_before_training": true,
+  "retrospective_disclosure": "All 2015 test outcomes were already viewed in the forecast-only MVP. They are retrospective evidence, not a blind test.",
+  "mvp": {
+    "protocol_version": "m5-mvp-1",
+    "protocol_sha256": "3ed8fec4ffb63d3cebabb89873d96f3521762f2a3504c3a8a770b4357b8112d2",
+    "mapping_sha256": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+    "artifact_sha256": {
+      "results/protocol_locked_m5.json": "3ed8fec4ffb63d3cebabb89873d96f3521762f2a3504c3a8a770b4357b8112d2",
+      "results/series_mapping.csv": "8047b8c35ec04357b709383d3c2e96880456df5ba4a83dac692b12024fbbff5c",
+      "results/forecast_metrics.csv": "0c6a879c94813b3ba64b6c5f345dcdda25ef02767f4b53d5c1e85c4eddaa6cf7",
+      "results/forecast_predictions.csv": "4ab355bbe3329e1495ea99794ce96a79294e16f3b5437d48099d8df5f4c8f21a",
+      "models/hgb120.joblib": "d5dbb60eaa90eb4d54bf8d21973609a1de8501fa7e0e06a54d41c0453da531aa",
+      "models/lightgbm.joblib": "f6daa535b859d61212975e67bacae9354d3b5c2f73dcf0bdb38a6f2487ebea00",
+      "models/metadata.json": "0f2d923ee643a92d7e15d08d672cd20cc07ab7c3f48fae7333f772f72b60900e",
+      "models/sigma.npy": "210cddd7e41bf6682b639b52f72c395dbdc0c2024279e485c6ccf82374c9a851"
+    },
+    "series_count": 500,
+    "reuse": "A/B/C predictions, final models, mapping, origins and horizons remain unchanged."
+  },
+  "data_sha256": {
+    "sales_train_evaluation.csv": "4b4a47c44c38380d2a9168216fea8c9ff2f31b1ddb772f8a0995952a038b8aa0",
+    "calendar.csv": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+    "sell_prices.csv": "9da3ad1f8b8ccacdbdc70612191dd375ec24a4ac6625c24b75b3bc60b0bed2ef"
+  },
+  "versions": {
+    "python": "3.11.8",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "lightgbm": "4.6.0"
+  },
+  "origins": {
+    "train": [
+      "2012-03-01",
+      "2012-04-01",
+      "2012-05-01",
+      "2012-06-01",
+      "2012-07-01",
+      "2012-08-01",
+      "2012-09-01",
+      "2012-10-01",
+      "2012-11-01",
+      "2012-12-01",
+      "2013-01-01",
+      "2013-02-01",
+      "2013-03-01",
+      "2013-04-01",
+      "2013-05-01",
+      "2013-06-01",
+      "2013-07-01",
+      "2013-08-01",
+      "2013-09-01",
+      "2013-10-01",
+      "2013-11-01",
+      "2013-12-01"
+    ],
+    "refit": [
+      "2012-03-01",
+      "2012-04-01",
+      "2012-05-01",
+      "2012-06-01",
+      "2012-07-01",
+      "2012-08-01",
+      "2012-09-01",
+      "2012-10-01",
+      "2012-11-01",
+      "2012-12-01",
+      "2013-01-01",
+      "2013-02-01",
+      "2013-03-01",
+      "2013-04-01",
+      "2013-05-01",
+      "2013-06-01",
+      "2013-07-01",
+      "2013-08-01",
+      "2013-09-01",
+      "2013-10-01",
+      "2013-11-01",
+      "2013-12-01",
+      "2014-01-01",
+      "2014-02-01",
+      "2014-03-01",
+      "2014-04-01",
+      "2014-05-01",
+      "2014-06-01",
+      "2014-07-01",
+      "2014-08-01",
+      "2014-09-01",
+      "2014-10-01",
+      "2014-11-01",
+      "2014-12-01"
+    ],
+    "validation": [
+      "2014-01-01",
+      "2014-04-01",
+      "2014-07-01",
+      "2014-10-01"
+    ],
+    "test": [
+      "2015-01-01",
+      "2015-04-01",
+      "2015-07-01",
+      "2015-10-01"
+    ]
+  },
+  "horizons": [
+    7,
+    14,
+    30
+  ],
+  "variants": {
+    "A": "Seasonal Naive 7",
+    "B": "HGB120",
+    "C": "LightGBM",
+    "D": "HGB120 + price/event",
+    "E": "LightGBM + price/event"
+  },
+  "features": {
+    "A_B_C": [
+      "store",
+      "item",
+      "horizon",
+      "weekday",
+      "month",
+      "sin_doy",
+      "cos_doy",
+      "mean28",
+      "weekday_mean28",
+      "lag364",
+      "lag371",
+      "growth_ratio"
+    ],
+    "D_E_added": [
+      "planned_sell_price",
+      "price_ratio_28",
+      "target_price_missing",
+      "event_count",
+      "event_cultural",
+      "event_national",
+      "event_religious",
+      "event_sporting",
+      "snap"
+    ],
+    "price_ratio_denominator": "mean daily forward-filled price on origin-28 through origin-1 only",
+    "target_price_assumption": "Target-week price is a pre-announced plan available at origin.",
+    "missing_price": "Carry the last price forward; preserve a target_price_missing flag. Never back-fill from a later week.",
+    "events": "Two event slots joined by target date; four event-type indicators plus count.",
+    "snap": "Target-date SNAP flag selected by the state prefix of store_id (CA/TX/WI)."
+  },
+  "estimator_params": {
+    "D": {
+      "categorical_features": "from_dtype",
+      "early_stopping": false,
+      "interaction_cst": null,
+      "l2_regularization": 1,
+      "learning_rate": 0.08,
+      "loss": "squared_error",
+      "max_bins": 255,
+      "max_depth": null,
+      "max_features": 1.0,
+      "max_iter": 120,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 30,
+      "monotonic_cst": null,
+      "n_iter_no_change": 10,
+      "quantile": null,
+      "random_state": 42,
+      "scoring": "loss",
+      "tol": 1e-07,
+      "validation_fraction": 0.1,
+      "verbose": 0,
+      "warm_start": false
+    },
+    "E": {
+      "boosting_type": "gbdt",
+      "class_weight": null,
+      "colsample_bytree": 1.0,
+      "importance_type": "split",
+      "learning_rate": 0.08,
+      "max_depth": -1,
+      "min_child_samples": 30,
+      "min_child_weight": 0.001,
+      "min_split_gain": 0.0,
+      "n_estimators": 120,
+      "n_jobs": 4,
+      "num_leaves": 31,
+      "objective": "regression",
+      "random_state": 42,
+      "reg_alpha": 0.0,
+      "reg_lambda": 1,
+      "subsample": 1.0,
+      "subsample_for_bin": 200000,
+      "subsample_freq": 0,
+      "max_bin": 255,
+      "deterministic": true,
+      "force_col_wise": true,
+      "verbosity": -1
+    }
+  },
+  "validation_sigma": "Computed separately for A-E; diagnostic only because safety_mode is locked to none.",
+  "simulation": {
+    "starts": [
+      "2015-01-01",
+      "2015-04-01",
+      "2015-07-01",
+      "2015-10-01"
+    ],
+    "days_each": 90,
+    "scenarios": {
+      "Base": {
+        "lead": 7,
+        "actual_factor": 1.0,
+        "budget_factor": 1.0
+      },
+      "DemandPlus20": {
+        "lead": 7,
+        "actual_factor": 1.2,
+        "budget_factor": 1.0
+      },
+      "LeadTime10": {
+        "lead": 10,
+        "actual_factor": 1.0,
+        "budget_factor": 1.0
+      },
+      "BudgetMinus30": {
+        "lead": 7,
+        "actual_factor": 1.0,
+        "budget_factor": 0.7
+      }
+    },
+    "dss_variants": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "fixed_cases": 16,
+    "dss_cases": 80,
+    "allocation": "Cân đối",
+    "safety_mode": "none",
+    "initial_stock": "ceil(14 * previous-calendar-year mean demand) per series",
+    "capacity": "ceil(14 * previous-calendar-year mean demand) per review",
+    "unit_cost": "Synthetic trajectory catalog: 10000 + 1000 * (internal item_id modulo 10)",
+    "fee": 20000,
+    "holding_rate": 0.001,
+    "shortage_rate": 0.5,
+    "budget": "110% of review demand value; scenario multiplier applied independently each review; no rollover",
+    "receipt_rule": "Receive before demand on ETA; new order ETA is origin + known lead time.",
+    "fixed_rule": "ceil(7 * previous-calendar-year mean) order target, capacity capped, risk-greedy priority from Seasonal Naive 7 for every Fixed comparison.",
+    "fixed_difference": "This is the current trajectory Fixed implementation. Its forecast-based priority is not necessarily identical to the original external M5 study comparator."
+  },
+  "metrics": {
+    "forecast": [
+      "MAE",
+      "RMSE",
+      "sMAPE (%)",
+      "bias_pred_minus_actual",
+      "mean_series_rmsse"
+    ],
+    "simulation": [
+      "fill_rate",
+      "lost_units",
+      "stockout_sku_days",
+      "end_inventory",
+      "operating_cost",
+      "cash_outflow"
+    ],
+    "smape_zero_note": "actual=0/prediction>0 contributes 200%; actual=prediction=0 contributes 0. The diagnostic is reported separately from positive actuals."
+  },
+  "write_isolation": {
+    "result_dir": "D:\\DSS\\saved\\M5DSS-m5\\results_m5_steps_4_6_v1",
+    "model_dir": "D:\\DSS\\saved\\M5DSS-m5\\models_m5_steps_4_6_v1",
+    "protected": [
+      "D:\\DSS\\saved\\DA_Nhom12_V3\\results_m5",
+      "D:\\DSS\\saved\\DA_Nhom12_V3\\models_m5",
+      "D:\\DSS\\saved\\M5DSS-m5\\results",
+      "D:\\DSS\\saved\\M5DSS-m5\\models"
+    ]
+  },
+  "price_audit_preview": [
+    {
+      "origin": "2014-01-01",
+      "denominator_start": "2013-12-04",
+      "denominator_end": "2013-12-31",
+      "target_end": "2014-01-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2014-04-01",
+      "denominator_start": "2014-03-04",
+      "denominator_end": "2014-03-31",
+      "target_end": "2014-04-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2014-07-01",
+      "denominator_start": "2014-06-03",
+      "denominator_end": "2014-06-30",
+      "target_end": "2014-07-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2014-10-01",
+      "denominator_start": "2014-09-03",
+      "denominator_end": "2014-09-30",
+      "target_end": "2014-10-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2015-01-01",
+      "denominator_start": "2014-12-04",
+      "denominator_end": "2014-12-31",
+      "target_end": "2015-01-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2015-04-01",
+      "denominator_start": "2015-03-04",
+      "denominator_end": "2015-03-31",
+      "target_end": "2015-04-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2015-07-01",
+      "denominator_start": "2015-06-03",
+      "denominator_end": "2015-06-30",
+      "target_end": "2015-07-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    },
+    {
+      "origin": "2015-10-01",
+      "denominator_start": "2015-09-03",
+      "denominator_end": "2015-09-30",
+      "target_end": "2015-10-30",
+      "target_price_missing_cells": 0,
+      "target_cells": 15000
+    }
+  ],
+  "scope": "500-series frozen M5 subset. Forecast and ordering evidence is retrospective and depends on synthetic procurement cost, capacity and initial inventory assumptions."
+}

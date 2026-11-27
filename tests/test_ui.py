@@ -71,6 +71,36 @@ class UiTests(unittest.TestCase):
         assert_frame_equal(repo.inventory('2017-04-01'),inventory_before)
         assert_frame_equal(repo.orders('2017-04-01'),orders_before)
 
+    def test_inventory_add_reschedule_and_receive_once(self):
+        from src.storage import Repository
+
+        self.go('Tồn kho và đơn chờ')
+        day = '2017-04-01'
+        repo = Repository(os.environ['DSS_DB_PATH'])
+        stock_before = repo.inventory(day).set_index(['store', 'item']).loc[(10, 50), 'on_hand']
+        for field, value in [('Cửa hàng của đơn', 10), ('Mặt hàng của đơn', 50)]:
+            next(control for control in self.at.selectbox if control.label == field).set_value(value)
+        next(button for button in self.at.button if button.label == 'Thêm đơn chờ').click().run()
+        orders = repo.orders(day)
+        order = orders.loc[orders.store.eq(10) & orders.item.eq(50)].iloc[0]
+        self.assertEqual(order.status, 'open')
+        self.assertGreater(order.expected_at, day)
+
+        next(control for control in self.at.selectbox if control.label == 'Đơn cần sửa ngày nhận').set_value(order.order_id)
+        next(field for field in self.at.text_input if field.label == 'Lý do đổi lịch').set_value('Thử lịch nhận')
+        next(button for button in self.at.button if button.label == 'Lưu lịch nhận mới').click().run()
+        self.assertEqual(repo.orders(day).set_index('order_id').loc[order.order_id, 'expected_at'], day)
+
+        next(control for control in self.at.selectbox if control.label == 'Đơn đến hạn có thể nhận').set_value(order.order_id)
+        next(button for button in self.at.button if button.label == 'Ghi nhận đã nhận hàng').click().run()
+        self.assertEqual(len(self.at.exception), 0, str(self.at.exception))
+        self.assertEqual(repo.orders(day).set_index('order_id').loc[order.order_id, 'status'], 'received')
+        stock_after = repo.inventory(day).set_index(['store', 'item']).loc[(10, 50), 'on_hand']
+        self.assertEqual(stock_after - stock_before, order.qty)
+        for control in self.at.selectbox:
+            if control.label == 'Đơn đến hạn có thể nhận':
+                self.assertNotIn(order.order_id, control.options)
+
     def test_forecast_page_default_case(self):
         self.at.date_input(key='origin').set_value(date(2017,4,1)).run()
         self.at.selectbox(key='store').set_value(1).run()

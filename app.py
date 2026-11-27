@@ -3,6 +3,7 @@ os.environ.setdefault('OMP_NUM_THREADS','4')
 from dataclasses import replace,asdict
 from datetime import date
 import json,hashlib
+from html import escape
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -31,6 +32,18 @@ h1{font-weight:750;letter-spacing:-.035em}
 .stButton>button[kind="primary"]{border-radius:8px}
 [data-testid="stVerticalBlockBorderWrapper"]{background:#FBFDFE;border-color:#D7E1E8}
 </style>""",unsafe_allow_html=True)
+
+st.html(ROOT / 'assets/replenishment.css')
+
+
+def page_banner(title, context):
+    st.html(f"""
+        <header class="dss-page-hero">
+            <div class="plan-context">{escape(context)}</div>
+            <h1>{escape(title)}</h1>
+        </header>
+    """)
+
 
 @st.cache_data(show_spinner=False)
 def dataset():
@@ -121,37 +134,41 @@ origin=pd.Timestamp(origin);day=origin.strftime('%Y-%m-%d');repo.seed(wide,day)
 revision=repo.rev(day);inventory=repo.inventory(day);orders=repo.orders(day)
 cat=catalog(wide,origin);budget_default=default_budget(wide,origin)
 if page != 'Đề xuất nhập hàng':
-    st.caption('ĐỒ ÁN HỆ HỖ TRỢ QUYẾT ĐỊNH  /  STORE ITEM DEMAND')
-    st.title(page)
-    st.caption(f'Ngày đánh giá {origin.strftime("%d/%m/%Y")} · 10 cửa hàng · 50 mặt hàng · Mô hình {service.metadata["model_version"]}')
+    page_banner(
+        page, f'Ngày đánh giá {origin:%d/%m/%Y} · {n(wide.shape[1])} cặp cửa hàng–mặt hàng'
+    )
 selected=filter_rows(frame,store,item)
 past=selected[selected.date<origin]
 
 if page=='Tổng quan':
-    st.markdown('#### Từ lịch sử bán hàng đến một kế hoạch nhập có giải thích')
     a,b,c,d=st.columns(4)
     a.metric('Bản ghi lịch sử',n(len(frame)));b.metric('Chuỗi dự báo',n(wide.shape[1]))
     c.metric('Tổng lượng bán 2013–2017',n(frame.sales.sum()))
     d.metric('Ngày có dữ liệu',n(wide.shape[0]))
-    a,b=st.columns([2,1])
-    with a:
-        st.subheader('Xu hướng bán hàng toàn chuỗi')
-        m=frame.groupby(frame.date.dt.to_period('M')).sales.sum().reset_index()
-        m['date']=m.date.dt.to_timestamp()
-        st.altair_chart(line_chart(m,'date:T','sales:Q'),use_container_width=True)
-    show_table(pd.DataFrame([{'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
-        {'Tệp':'test.csv','Dòng':45000,'Vai trò':'Dự báo 2018; không có nhãn'},
-        {'Tệp':'sample_submission.csv','Dòng':45000,'Vai trò':'Mẫu id/sales; sales=52 không là đáp án'}]))
-    if (ROOT/'results/forecast_metrics.csv').exists():
-        fm=pd.read_csv(ROOT/'results/forecast_metrics.csv')
-        show_table(fm[(fm.split=='test') & (fm.horizon==30)].round(3))
-    else:st.info('Chạy python research.py để tạo kết quả nghiên cứu.')
+    st.subheader('Xu hướng bán hàng toàn chuỗi')
+    monthly = frame.groupby(frame.date.dt.to_period('M')).sales.sum().reset_index()
+    monthly['date'] = monthly.date.dt.to_timestamp()
+    chart = alt.Chart(monthly).mark_line(color='#147D77', strokeWidth=2).encode(
+        x=alt.X('date:T', title='Tháng'),
+        y=alt.Y('sales:Q', title='Lượng bán (đơn vị/tháng)'),
+        tooltip=[alt.Tooltip('date:T', title='Tháng', format='%m/%Y'),
+                 alt.Tooltip('sales:Q', title='Lượng bán', format=',')],
+    ).properties(height=280)
+    st.altair_chart(chart, width='stretch')
+    with st.expander('Dữ liệu và kết quả đánh giá mô hình'):
+        show_table(pd.DataFrame([
+            {'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
+            {'Tệp':'test.csv','Dòng':45000,'Vai trò':'Dự báo 2018; không có nhãn'},
+            {'Tệp':'sample_submission.csv','Dòng':45000,'Vai trò':'Mẫu id/sales; sales=52 không là đáp án'},
+        ]))
+        if (ROOT/'results/forecast_metrics.csv').exists():
+            fm = pd.read_csv(ROOT/'results/forecast_metrics.csv')
+            show_table(fm[(fm.split=='test') & (fm.horizon==30)].round(3))
+        else:
+            st.info('Chạy python research.py để tạo kết quả nghiên cứu.')
 
 elif page == 'Phân tích bán hàng':
-    st.info(
-        'Màn hình này chỉ phân tích dữ liệu trước ngày đánh giá '
-        'để cùng mốc thông tin với quyết định.'
-    )
+    st.caption(f'Doanh số trước {origin:%d/%m/%Y} · cửa hàng {store} · mặt hàng {item}')
 
     a, b, c = st.columns(3)
     a.metric('Lượng bán trong phạm vi', n(past.sales.sum()))
@@ -161,6 +178,7 @@ elif page == 'Phân tích bán hàng':
     )
     c.metric('Bản ghi', n(len(past)))
 
+    st.subheader('Diễn biến lượng bán')
     frequency = st.selectbox(
         'Gộp dữ liệu theo',
         ['Tuần', 'Ngày', 'Tháng']
@@ -174,8 +192,11 @@ elif page == 'Phân tích bán hàng':
     )
 
     st.altair_chart(
-        line_chart(g, 'date:T', 'sales:Q'),
-        use_container_width=True
+        line_chart(g, 'date:T', 'sales:Q').encode(
+            x=alt.X('date:T', title='Ngày'),
+            y=alt.Y('sales:Q', title=f'Lượng bán (đơn vị/{frequency.lower()})'),
+        ),
+        width='stretch'
     )
 
     a, b = st.columns(2)
@@ -195,7 +216,7 @@ elif page == 'Phân tích bán hàng':
             dict(enumerate(weekday_order))
         )
 
-        chart = alt.Chart(g).mark_bar().encode(
+        chart = alt.Chart(g).mark_bar(color='#147D77').encode(
             x=alt.X(
                 'Thứ:N',
                 sort=weekday_order,
@@ -232,7 +253,7 @@ elif page == 'Phân tích bán hàng':
         g['Mặt hàng'] = g['item'].astype(str)
         item_order = g['Mặt hàng'].tolist()
 
-        chart = alt.Chart(g).mark_bar().encode(
+        chart = alt.Chart(g).mark_bar(color='#147D77').encode(
             x=alt.X(
                 'Mặt hàng:N',
                 sort=item_order,
@@ -285,7 +306,7 @@ elif page == 'Phân tích bán hàng':
         )
 
 elif page == 'Dự báo nhu cầu':
-    st.markdown('#### 1. Thiết lập dự báo')
+    st.subheader('Thiết lập dự báo')
     with st.container(border=True):
         a,b,c=st.columns([1,1,1.2])
         horizon=a.selectbox('Kỳ dự báo (ngày)',[7,14,30],index=1,key='forecast_horizon')
@@ -296,7 +317,7 @@ elif page == 'Dự báo nhu cầu':
         st.caption('Chọn kỳ 7, 14 hoặc 30 ngày. Bộ lọc chỉ giới hạn các chuỗi hiển thị và tệp CSV tải xuống.')
     try:
         with st.spinner('Đang tính dự báo…'):fc=filter_rows(forecast_frame(day,horizon,method),store,item)
-        st.markdown('#### 2. Kết quả dự báo')
+        st.subheader('Kết quả dự báo')
         a,b,c=st.columns(3)
         a.metric('Tổng dự báo',n(fc.prediction.sum()),help='Đơn vị sản phẩm trong toàn kỳ và phạm vi đang lọc.')
         b.metric('Số chuỗi được chọn',n(fc[['store','item']].drop_duplicates().shape[0]))
@@ -306,18 +327,22 @@ elif page == 'Dự báo nhu cầu':
         forecast_chart=alt.Chart(chart).mark_line(strokeWidth=2).encode(
             x=alt.X('date:T',axis=alt.Axis(title='Ngày')),
             y=alt.Y('units:Q',axis=alt.Axis(title='Số lượng (đơn vị/ngày)')),
-            color=alt.Color('Loại:N',legend=alt.Legend(title=None)),
+            color=alt.Color('Loại:N', scale=alt.Scale(
+                domain=['Dự báo', 'Thực tế'], range=['#147D77', '#3E5678']
+            ), legend=alt.Legend(title=None)),
+            strokeDash=alt.StrokeDash('Loại:N', scale=alt.Scale(
+                domain=['Dự báo', 'Thực tế'], range=[[6, 4], [1, 0]]
+            ), legend=None),
             tooltip=[alt.Tooltip('date:T',title='Ngày'),alt.Tooltip('Loại:N'),alt.Tooltip('units:Q',title='Số lượng',format=',.2f')]
         ).properties(height=320)
-        st.altair_chart(forecast_chart,use_container_width=True)
+        st.altair_chart(forecast_chart, width='stretch')
         known=fc.dropna(subset=['actual'])
         if len(known):
             st.caption('Sai số minh họa trên dữ liệu lịch sử của bộ lọc hiện tại; không dùng để chọn lại mô hình.')
             a,b,c=st.columns(3)
             for col,(name,value) in zip([a,b,c],metrics(known.actual,known.prediction).items()):col.metric(name,f'{value:.2f}')
         else:st.info('Giai đoạn này không có sales thực tế trong dữ liệu Kaggle để tính sai số.')
-        st.markdown('#### 3. Dữ liệu chi tiết và xuất CSV')
-        with st.container(border=True):
+        with st.expander('Dữ liệu chi tiết và xuất CSV', expanded=True):
             show_table(fc.round(2))
             forecast_export=fc.assign(origin=day,**version_metadata('not_applicable',service.metadata['model_version'] if method=='HGB120' else method,policy_version='not_applicable_forecast_only'))
             forecast_export['allocation_version']='not_applicable_forecast_only'
@@ -329,22 +354,38 @@ elif page == 'Dự báo nhu cầu':
         st.code('frame → pivot date × (store, item)\nfeature_matrix(history, origin, horizon)\nmodel.predict(X) → forecast theo ngày',language='text')
 
 elif page=='Tồn kho và đơn chờ':
-    st.info('Đây là snapshot mẫu tại ngày '+day+'. Lưu tại máy chạy app; không tự cập nhật sang ngày khác.')
-    st.markdown('#### 1. Tồn kho trong phạm vi đang xem')
-    visible=filter_rows(inventory,store,item)
+    visible = filter_rows(inventory, store, item)
+    visible_orders = filter_rows(orders, store, item).drop(columns=['as_of'], errors='ignore')
+    a, b, c = st.columns(3)
+    a.metric('Tồn trong phạm vi', f'{n(visible.on_hand.sum())} đơn vị')
+    b.metric('Đơn đang chờ', n(visible_orders.status.eq('open').sum()))
+    c.metric('Đơn chờ đã đến hạn', n(
+        (visible_orders.status.eq('open') & (visible_orders.expected_at <= day)).sum()
+    ))
+    st.caption('Tồn kho được lưu riêng theo ngày đánh giá.')
+    st.subheader('1. Tồn kho trong phạm vi đang xem')
     st.caption(f'Đang hiển thị {n(len(visible))}/500 cặp · cửa hàng {store} · mặt hàng {item}. Lọc không sửa dữ liệu lưu.')
-    with st.container(border=True):
+    show_table(visible)
+    st.subheader('Đơn hàng đang chờ và đã nhận')
+    if visible_orders.empty:
+        st.info('Chưa có đơn hàng trong phạm vi đang xem.')
+    else:
+        show_table(visible_orders)
+
+    st.subheader('Cập nhật tồn kho')
+    with st.expander('Sửa tồn đang xem'):
         with st.form('inventory_form'):
-            edited=st.data_editor(visible,disabled=['store','item'],hide_index=True,use_container_width=True,key='editor_'+day+str(revision))
-            save=st.form_submit_button('Lưu tồn kho',type='primary')
-    if save:
-        try:
-            repo.update_inventory(day,edited,list(wide.columns),revision)
-            st.success('Đã lưu tồn kho. Các đề xuất cũ sẽ cần tính lại.');st.rerun()
-        except ValueError as e:st.error(str(e))
-    st.markdown('#### 2. Nhập hoặc xuất toàn bộ snapshot')
-    with st.container(border=True):
-        st.caption('Tải mẫu luôn gồm toàn bộ 500 cặp; nhập CSV là thao tác ghi dữ liệu và làm đề xuất cũ hết hiệu lực.')
+            edited = st.data_editor(visible, disabled=['store','item'], hide_index=True,
+                                    width='stretch', key='editor_'+day+str(revision))
+            save = st.form_submit_button('Lưu tồn kho', type='primary')
+        if save:
+            try:
+                repo.update_inventory(day, edited, list(wide.columns), revision)
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+    with st.expander('Nhập hoặc xuất toàn bộ snapshot'):
+        st.caption('Tệp mẫu gồm toàn bộ 500 cặp. Lưu tồn mới làm đề xuất cũ hết hiệu lực.')
         a,b=st.columns(2)
         a.download_button('Tải mẫu tồn kho hiện tại',csv_bytes(inventory),'ton_kho.csv','text/csv')
         upload=b.file_uploader('Nhập tồn kho từ CSV',type=['csv'])
@@ -352,12 +393,17 @@ elif page=='Tồn kho và đơn chờ':
             try:
                 imported=pd.read_csv(upload)
                 repo.update_inventory(day,imported,list(wide.columns),revision)
-                st.success('Đã lưu CSV.');st.rerun()
+                st.rerun()
             except (ValueError,pd.errors.ParserError) as e:st.error(str(e))
-    st.markdown('#### 3. Đơn hàng đang chờ và đã nhận')
-    visible_orders=filter_rows(orders,store,item).drop(columns=['as_of'],errors='ignore')
-    st.caption(f'Đang hiển thị {n(len(visible_orders))} đơn theo cùng bộ lọc. Thêm, nhận hoặc dời lịch là thao tác ghi dữ liệu.')
-    with st.container(border=True):show_table(visible_orders)
+
+    st.subheader('Xử lý đơn hàng')
+    st.caption('Danh sách thao tác gồm đơn của tất cả cửa hàng trong ngày đánh giá. Đơn đến hạn chỉ nhận được một lần.')
+    due=orders[(orders.status=='open') & (orders.expected_at<=day)]
+    if len(due):
+        oid=st.selectbox('Đơn đến hạn có thể nhận',due.order_id.tolist())
+        if st.button('Ghi nhận đã nhận hàng'):
+            try:repo.receive(day,oid);st.rerun()
+            except ValueError as e:st.error(str(e))
     with st.expander('Thêm đơn hàng đang về'):
         with st.form('new_order'):
             a,b,c,d=st.columns(4)
@@ -370,12 +416,6 @@ elif page=='Tồn kho và đơn chờ':
             if st.form_submit_button('Thêm đơn chờ'):
                 try:repo.add_order(day,osel,isel,int(qty),eta,list(wide.columns),revision);st.rerun()
                 except ValueError as e:st.error(str(e))
-    due=orders[(orders.status=='open') & (orders.expected_at<=day)]
-    if len(due):
-        oid=st.selectbox('Đơn đến hạn có thể nhận',due.order_id.tolist())
-        if st.button('Ghi nhận đã nhận hàng'):
-            try:repo.receive(day,oid);st.rerun()
-            except ValueError as e:st.error(str(e))
     open_orders=orders[orders.status=='open']
     if len(open_orders):
         with st.expander('Điều chỉnh lịch nhận đơn chờ'):
@@ -386,13 +426,11 @@ elif page=='Tồn kho và đơn chờ':
                 if st.form_submit_button('Lưu lịch nhận mới'):
                     try:repo.reschedule(day,oid2,new_eta,revision,why);st.rerun()
                     except ValueError as e:st.error(str(e))
-    st.caption('Chỉ nhận đơn đến hạn; trạng thái chuyển một lần để tránh cộng tồn hai lần.')
 
 elif page=='Đề xuất nhập hàng':
     with st.container(key='replenishment'):
-        st.html(ROOT / 'assets/replenishment.css')
         st.html(f'''
-            <header class="plan-hero">
+            <header class="dss-page-hero">
                 <div class="plan-context">
                     <span>Ngày đánh giá {origin:%d/%m/%Y}</span>
                     <span>{n(wide.shape[1])} cặp cửa hàng–mặt hàng</span>
@@ -569,9 +607,10 @@ elif page=='Đề xuất nhập hàng':
             show_table(repo.log())
 
 elif page=='Mô phỏng kịch bản':
-    st.markdown('So sánh **nhập cố định** và **DSS** với cùng nhu cầu, tồn khởi tạo, ngân sách và chi phí. Không dùng snapshot chỉnh sửa ở màn hình tồn kho; mô phỏng tự khởi tạo 14 ngày bán trung bình của năm trước kỳ. Fixed dùng lượng R ngày trung bình năm trước, với R từ cấu hình bên dưới. Giá/capacity giữ giả định nghiên cứu gốc; policy DSS là quỹ đạo.')
-    st.markdown('#### 1. Kịch bản và cấu hình')
-    with st.container(border=True):
+    status = st.container()
+    summary = st.container()
+    with st.expander('Thiết lập kịch bản'):
+        st.caption('Fixed và DSS dùng cùng nhu cầu, tồn đầu, ngân sách và chi phí. Mô phỏng khởi tạo tồn từ 14 ngày bán trung bình của năm trước kỳ.')
         a,b,c=st.columns(3)
         start=a.date_input('Ngày bắt đầu mô phỏng',date(2017,4,1),min_value=date(2017,1,1),max_value=date(2017,12,1))
         days=b.selectbox('Số ngày mô phỏng',[30,60,90,91],index=0)
@@ -589,7 +628,7 @@ elif page=='Mô phỏng kịch bản':
         c.metric('Ngân sách / review',money(budget))
         d.metric('Hệ số dự báo',f'{config.demand_factor:.1f}×')
         st.caption(f'Ngân sách {money(budget)} / kỳ {config.review} ngày. Cấu hình phi ngân sách dùng chung với đề xuất sau khi bấm tính/chạy. Snapshot/PO đầu vào khác nên không hứa cùng kết quả.')
-        run=st.button('Chạy so sánh hai chính sách',type='primary')
+    run=st.button('Chạy so sánh hai chính sách',type='primary')
     actual=1.2 if scenario=='Nhu cầu tăng 20%' else shock if scenario=='Tùy chỉnh' else 1.
     effective=replace(config,lead=10 if scenario=='Giao hàng chậm' else config.lead,budget=budget*.7 if scenario=='Ngân sách giảm 30%' else budget)
     st.caption('Giao hàng chậm: lead=10 được biết trước khi lập đơn, KHÔNG mô phỏng chậm giao bất ngờ. Nhu cầu tăng là shock thực không báo trước; demand_factor chỉ điều chỉnh dự báo.')
@@ -604,24 +643,31 @@ elif page=='Mô phỏng kịch bản':
     if 'simulation' in st.session_state:
         saved_sig,scores,history,params,actual=st.session_state['simulation']
         sim_stale=saved_sig!=simsignature
-        if sim_stale:st.warning('Tham số đã đổi. Chạy lại để cập nhật; bảng dưới vẫn là lần chạy trước.')
-        if scores.calibration_version.str.contains('unavailable_or_ineligible').any():st.warning('Một số review không có residual hợp lệ; đã fallback legacy_margin. Xem review_configurations trong kết quả.')
-        st.markdown('#### 2. Kết quả so sánh Fixed và DSS')
-        a,b,c=st.columns(3);fixed,dss=scores.iloc[0],scores.iloc[1]
-        a.metric('Đáp ứng Fixed',f'{100*fixed.fill_rate:.2f}%')
-        b.metric('Đáp ứng DSS',f'{100*dss.fill_rate:.2f}%',f'{100*(dss.fill_rate-fixed.fill_rate):+.2f} điểm %')
-        c.metric('Chi phí vận hành DSS',money(dss.operating_cost))
-        a,b,c=st.columns(3)
-        a.metric('Thiếu DSS',n(dss.lost_units),f'{n(dss.lost_units-fixed.lost_units)} so với Fixed',delta_color='inverse')
-        b.metric('Tồn bình quân DSS',n(dss.avg_inventory),f'{n(dss.avg_inventory-fixed.avg_inventory)} so với Fixed',delta_color='off')
-        c.metric('Tiền mua + phí DSS',money(dss.cash_outflow))
-        show_table(scores)
+        with status:
+            if sim_stale:
+                st.warning('Tham số đã đổi. Chạy lại để cập nhật; bảng dưới vẫn là lần chạy trước.')
+            if scores.calibration_version.str.contains('unavailable_or_ineligible').any():
+                st.warning('Một số review dùng dự phòng legacy. Xem cấu hình từng review trong CSV.')
+        with summary:
+            st.subheader('Kết quả so sánh Fixed và DSS')
+            a,b,c=st.columns(3)
+            fixed,dss=scores.iloc[0],scores.iloc[1]
+            a.metric('Đáp ứng Fixed',f'{100*fixed.fill_rate:.2f}%')
+            b.metric('Đáp ứng DSS',f'{100*dss.fill_rate:.2f}%',f'{100*(dss.fill_rate-fixed.fill_rate):+.2f} điểm %')
+            c.metric('Chi phí vận hành DSS',money(dss.operating_cost))
+            a,b,c=st.columns(3)
+            a.metric('Thiếu DSS',n(dss.lost_units),f'{n(dss.lost_units-fixed.lost_units)} so với Fixed',delta_color='inverse')
+            b.metric('Tồn bình quân DSS',n(dss.avg_inventory),f'{n(dss.avg_inventory-fixed.avg_inventory)} so với Fixed',delta_color='off')
+            c.metric('Tiền mua + phí DSS',money(dss.cash_outflow))
+        st.subheader('Diễn biến theo ngày')
         tabs=st.tabs(['Tồn kho theo ngày','Thiếu hàng tích lũy','Giả định lần chạy'])
         with tabs[0]:st.altair_chart(line_chart(history,'date:T','inventory:Q','policy:N'),use_container_width=True)
         with tabs[1]:
             h=history.copy();h['lost_cumulative']=h.groupby('policy').lost.cumsum()
             st.altair_chart(line_chart(h,'date:T','lost_cumulative:Q','policy:N'),use_container_width=True)
         with tabs[2]:st.json({**params,'actual_demand_factor':actual})
-        st.download_button('Tải chỉ tiêu mô phỏng',csv_bytes(scores),'ket_qua_mo_phong.csv','text/csv',disabled=sim_stale)
-        st.download_button('Tải diễn biến theo ngày',csv_bytes(history),'dien_bien_ton_kho.csv','text/csv',disabled=sim_stale)
+        with st.expander('Bảng chỉ tiêu và xuất CSV'):
+            show_table(scores)
+            st.download_button('Tải chỉ tiêu mô phỏng',csv_bytes(scores),'ket_qua_mo_phong.csv','text/csv',disabled=sim_stale)
+            st.download_button('Tải diễn biến theo ngày',csv_bytes(history),'dien_bien_ton_kho.csv','text/csv',disabled=sim_stale)
     st.caption('Cú sốc nhu cầu chỉ tác động nhu cầu thực, không báo trước cho mô hình. Operating cost không gồm tiền mua; cash outflow = tiền mua + phí. Không có doanh thu/giá trị thu hồi nên không gọi là lợi nhuận. Mô phỏng cấp ngân sách mỗi review, không rollover; app cộng ledger trong snapshot. Engine trajectory-1 dùng chung với notebook 02; results/ và notebook 01 là lịch sử v2. DSS không được bảo đảm tốt hơn Fixed.')

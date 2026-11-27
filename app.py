@@ -154,7 +154,7 @@ if page=='Tổng quan':
         tooltip=[alt.Tooltip('date:T', title='Tháng', format='%m/%Y'),
                  alt.Tooltip('sales:Q', title='Lượng bán', format=',')],
     ).properties(height=280)
-    st.altair_chart(chart, width='stretch')
+    st.altair_chart(chart, use_container_width=True)
     with st.expander('Dữ liệu và kết quả đánh giá mô hình'):
         show_table(pd.DataFrame([
             {'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
@@ -196,7 +196,7 @@ elif page == 'Phân tích bán hàng':
             x=alt.X('date:T', title='Ngày'),
             y=alt.Y('sales:Q', title=f'Lượng bán (đơn vị/{frequency.lower()})'),
         ),
-        width='stretch'
+        use_container_width=True
     )
 
     a, b = st.columns(2)
@@ -335,7 +335,7 @@ elif page == 'Dự báo nhu cầu':
             ), legend=None),
             tooltip=[alt.Tooltip('date:T',title='Ngày'),alt.Tooltip('Loại:N'),alt.Tooltip('units:Q',title='Số lượng',format=',.2f')]
         ).properties(height=320)
-        st.altair_chart(forecast_chart, width='stretch')
+        st.altair_chart(forecast_chart, use_container_width=True)
         known=fc.dropna(subset=['actual'])
         if len(known):
             st.caption('Sai số minh họa trên dữ liệu lịch sử của bộ lọc hiện tại; không dùng để chọn lại mô hình.')

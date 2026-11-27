@@ -30,6 +30,7 @@ def main():
                     page.wait_for_function("document.querySelector('[data-testid=stApp]')?.getAttribute('data-test-script-state') === 'notRunning'",timeout=60000)
                     page.wait_for_function("document.querySelectorAll('[data-testid=stSkeleton]').length === 0",timeout=60000)
                     page.evaluate('document.fonts.ready')
+                    expect(page.locator('[data-testid="stException"]')).to_have_count(0)
                 def search_select(label,value):
                     widget=page.locator('[data-testid="stSelectbox"]').filter(has=page.get_by_text(label,exact=True))
                     expect(widget).to_have_count(1)

@@ -143,14 +143,17 @@ def main():
                 page.get_by_text('Thiết lập kịch bản', exact=True).click()
                 search_select('Kịch bản', 'Ngân sách giảm 30%')
                 expect(page.get_by_text('Tham số đã đổi.', exact=False)).to_be_visible()
-                exports = page.get_by_text('Bảng chỉ tiêu và xuất CSV', exact=True)
-                exports.click()
+                exports_label = page.get_by_text('Bảng chỉ tiêu và xuất CSV', exact=True)
+                exports = page.locator('details').filter(has=exports_label)
+                exports.locator('summary').click()
                 expect(page.get_by_role('button', name='Tải chỉ tiêu mô phỏng')).to_be_disabled()
                 expect(page.get_by_role('button', name='Tải diễn biến theo ngày')).to_be_disabled()
                 page.get_by_role('button', name='Chạy so sánh hai chính sách', exact=True).click()
                 idle()
-                if page.get_by_role('button', name='Tải chỉ tiêu mô phỏng').is_hidden():
-                    exports.click()
+                expect(page.get_by_text('Tham số đã đổi.', exact=False)).to_be_hidden(timeout=60000)
+                if exports.get_attribute('open') is None:
+                    exports.locator('summary').click()
+                expect(page.get_by_role('button', name='Tải chỉ tiêu mô phỏng')).to_be_enabled()
                 scores = download_csv('Tải chỉ tiêu mô phỏng')
                 assert scores.policy.tolist() == ['Fixed', 'DSS']
                 assert scores.budget_per_review.nunique() == 1

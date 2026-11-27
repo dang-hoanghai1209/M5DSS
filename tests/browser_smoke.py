@@ -56,11 +56,14 @@ def main():
                         for horizon in (7, 14, 30):
                             search_select('Kỳ dự báo (ngày)', horizon)
                         search_select('Phương pháp', 'Seasonal Naive 7')
+                        expect(page.get_by_text(
+                            'Dữ liệu xuất: Seasonal Naive 7 · 30 ngày từ 01/04/2017.', exact=True
+                        )).to_be_visible(timeout=60000)
                         with page.expect_download() as downloaded:
                             page.get_by_role('button', name='Tải dự báo theo bộ lọc').click()
                         forecasts = pd.read_csv(downloaded.value.path())
                         assert len(forecasts) == 30 * 500 and forecasts.actual.notna().all()
-                        assert forecasts.model_version.eq('Seasonal Naive 7').all()
+                        assert forecasts.model_version.eq('Seasonal Naive 7').all(), forecasts.model_version.unique()
                     if name=='inventory':
                         search_select('Cửa hàng',10)
                         search_select('Mặt hàng',50)

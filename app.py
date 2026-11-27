@@ -346,6 +346,7 @@ elif page == 'Dự báo nhu cầu':
             show_table(fc.round(2))
             forecast_export=fc.assign(origin=day,**version_metadata('not_applicable',service.metadata['model_version'] if method=='HGB120' else method,policy_version='not_applicable_forecast_only'))
             forecast_export['allocation_version']='not_applicable_forecast_only'
+            st.caption(f'Dữ liệu xuất: {method} · {horizon} ngày từ {origin:%d/%m/%Y}.')
             st.caption('CSV giữ nguyên dữ liệu và schema hiện tại; tên tệp gắn với mốc dự báo.')
             st.download_button('Tải dự báo theo bộ lọc',csv_bytes(forecast_export),f'du_bao_{day}.csv','text/csv')
     except ValueError as e:st.error(str(e))

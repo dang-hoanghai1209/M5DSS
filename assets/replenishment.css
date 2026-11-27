@@ -1,19 +1,19 @@
-.st-key-replenishment .plan-hero {
+.dss-page-hero {
   padding: clamp(1.25rem, 3vw, 2.15rem);
   border-radius: 1.1rem;
   background: radial-gradient(ellipse at 92% -30%, #278177 0%, transparent 55%),
               linear-gradient(115deg, #102d39, #10504e);
   color: #f2f9f8;
 }
-.st-key-replenishment .plan-hero h1 {
+.dss-page-hero h1 {
   padding: 0;
   margin: .55rem 0 .5rem;
   font-size: clamp(1.85rem, 4vw, 3rem);
   line-height: 1.08;
   color: #fff;
 }
-.st-key-replenishment .plan-hero p { margin: 0; color: #d7ecea; }
-.st-key-replenishment .plan-context {
+.dss-page-hero p { margin: 0; color: #d7ecea; }
+.dss-page-hero .plan-context {
   display: flex;
   flex-wrap: wrap;
   gap: .42rem 1rem;

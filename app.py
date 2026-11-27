@@ -3,6 +3,7 @@ os.environ.setdefault('OMP_NUM_THREADS','4')
 from dataclasses import replace,asdict
 from datetime import date
 import json,hashlib
+from html import escape
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -31,6 +32,18 @@ h1{font-weight:750;letter-spacing:-.035em}
 .stButton>button[kind="primary"]{border-radius:8px}
 [data-testid="stVerticalBlockBorderWrapper"]{background:#FBFDFE;border-color:#D7E1E8}
 </style>""",unsafe_allow_html=True)
+
+st.html(ROOT / 'assets/replenishment.css')
+
+
+def page_banner(title, context):
+    st.html(f"""
+        <header class="dss-page-hero">
+            <div class="plan-context">{escape(context)}</div>
+            <h1>{escape(title)}</h1>
+        </header>
+    """)
+
 
 @st.cache_data(show_spinner=False)
 def dataset():
@@ -121,9 +134,9 @@ origin=pd.Timestamp(origin);day=origin.strftime('%Y-%m-%d');repo.seed(wide,day)
 revision=repo.rev(day);inventory=repo.inventory(day);orders=repo.orders(day)
 cat=catalog(wide,origin);budget_default=default_budget(wide,origin)
 if page != 'Đề xuất nhập hàng':
-    st.caption('ĐỒ ÁN HỆ HỖ TRỢ QUYẾT ĐỊNH  /  STORE ITEM DEMAND')
-    st.title(page)
-    st.caption(f'Ngày đánh giá {origin.strftime("%d/%m/%Y")} · 10 cửa hàng · 50 mặt hàng · Mô hình {service.metadata["model_version"]}')
+    page_banner(
+        page, f'Ngày đánh giá {origin:%d/%m/%Y} · {n(wide.shape[1])} cặp cửa hàng–mặt hàng'
+    )
 selected=filter_rows(frame,store,item)
 past=selected[selected.date<origin]
 
@@ -329,22 +342,38 @@ elif page == 'Dự báo nhu cầu':
         st.code('frame → pivot date × (store, item)\nfeature_matrix(history, origin, horizon)\nmodel.predict(X) → forecast theo ngày',language='text')
 
 elif page=='Tồn kho và đơn chờ':
-    st.info('Đây là snapshot mẫu tại ngày '+day+'. Lưu tại máy chạy app; không tự cập nhật sang ngày khác.')
-    st.markdown('#### 1. Tồn kho trong phạm vi đang xem')
-    visible=filter_rows(inventory,store,item)
+    visible = filter_rows(inventory, store, item)
+    visible_orders = filter_rows(orders, store, item).drop(columns=['as_of'], errors='ignore')
+    a, b, c = st.columns(3)
+    a.metric('Tồn trong phạm vi', f'{n(visible.on_hand.sum())} đơn vị')
+    b.metric('Đơn đang chờ', n(visible_orders.status.eq('open').sum()))
+    c.metric('Đơn chờ đã đến hạn', n(
+        (visible_orders.status.eq('open') & (visible_orders.expected_at <= day)).sum()
+    ))
+    st.caption('Tồn kho được lưu riêng theo ngày đánh giá.')
+    st.subheader('1. Tồn kho trong phạm vi đang xem')
     st.caption(f'Đang hiển thị {n(len(visible))}/500 cặp · cửa hàng {store} · mặt hàng {item}. Lọc không sửa dữ liệu lưu.')
-    with st.container(border=True):
+    show_table(visible)
+    st.subheader('Đơn hàng đang chờ và đã nhận')
+    if visible_orders.empty:
+        st.info('Chưa có đơn hàng trong phạm vi đang xem.')
+    else:
+        show_table(visible_orders)
+
+    st.subheader('Cập nhật tồn kho')
+    with st.expander('Sửa tồn đang xem'):
         with st.form('inventory_form'):
-            edited=st.data_editor(visible,disabled=['store','item'],hide_index=True,use_container_width=True,key='editor_'+day+str(revision))
-            save=st.form_submit_button('Lưu tồn kho',type='primary')
-    if save:
-        try:
-            repo.update_inventory(day,edited,list(wide.columns),revision)
-            st.success('Đã lưu tồn kho. Các đề xuất cũ sẽ cần tính lại.');st.rerun()
-        except ValueError as e:st.error(str(e))
-    st.markdown('#### 2. Nhập hoặc xuất toàn bộ snapshot')
-    with st.container(border=True):
-        st.caption('Tải mẫu luôn gồm toàn bộ 500 cặp; nhập CSV là thao tác ghi dữ liệu và làm đề xuất cũ hết hiệu lực.')
+            edited = st.data_editor(visible, disabled=['store','item'], hide_index=True,
+                                    width='stretch', key='editor_'+day+str(revision))
+            save = st.form_submit_button('Lưu tồn kho', type='primary')
+        if save:
+            try:
+                repo.update_inventory(day, edited, list(wide.columns), revision)
+                st.rerun()
+            except ValueError as e:
+                st.error(str(e))
+    with st.expander('Nhập hoặc xuất toàn bộ snapshot'):
+        st.caption('Tệp mẫu gồm toàn bộ 500 cặp. Lưu tồn mới làm đề xuất cũ hết hiệu lực.')
         a,b=st.columns(2)
         a.download_button('Tải mẫu tồn kho hiện tại',csv_bytes(inventory),'ton_kho.csv','text/csv')
         upload=b.file_uploader('Nhập tồn kho từ CSV',type=['csv'])
@@ -352,12 +381,17 @@ elif page=='Tồn kho và đơn chờ':
             try:
                 imported=pd.read_csv(upload)
                 repo.update_inventory(day,imported,list(wide.columns),revision)
-                st.success('Đã lưu CSV.');st.rerun()
+                st.rerun()
             except (ValueError,pd.errors.ParserError) as e:st.error(str(e))
-    st.markdown('#### 3. Đơn hàng đang chờ và đã nhận')
-    visible_orders=filter_rows(orders,store,item).drop(columns=['as_of'],errors='ignore')
-    st.caption(f'Đang hiển thị {n(len(visible_orders))} đơn theo cùng bộ lọc. Thêm, nhận hoặc dời lịch là thao tác ghi dữ liệu.')
-    with st.container(border=True):show_table(visible_orders)
+
+    st.subheader('Xử lý đơn hàng')
+    st.caption('Danh sách thao tác gồm đơn của tất cả cửa hàng trong ngày đánh giá. Đơn đến hạn chỉ nhận được một lần.')
+    due=orders[(orders.status=='open') & (orders.expected_at<=day)]
+    if len(due):
+        oid=st.selectbox('Đơn đến hạn có thể nhận',due.order_id.tolist())
+        if st.button('Ghi nhận đã nhận hàng'):
+            try:repo.receive(day,oid);st.rerun()
+            except ValueError as e:st.error(str(e))
     with st.expander('Thêm đơn hàng đang về'):
         with st.form('new_order'):
             a,b,c,d=st.columns(4)
@@ -370,12 +404,6 @@ elif page=='Tồn kho và đơn chờ':
             if st.form_submit_button('Thêm đơn chờ'):
                 try:repo.add_order(day,osel,isel,int(qty),eta,list(wide.columns),revision);st.rerun()
                 except ValueError as e:st.error(str(e))
-    due=orders[(orders.status=='open') & (orders.expected_at<=day)]
-    if len(due):
-        oid=st.selectbox('Đơn đến hạn có thể nhận',due.order_id.tolist())
-        if st.button('Ghi nhận đã nhận hàng'):
-            try:repo.receive(day,oid);st.rerun()
-            except ValueError as e:st.error(str(e))
     open_orders=orders[orders.status=='open']
     if len(open_orders):
         with st.expander('Điều chỉnh lịch nhận đơn chờ'):
@@ -386,13 +414,11 @@ elif page=='Tồn kho và đơn chờ':
                 if st.form_submit_button('Lưu lịch nhận mới'):
                     try:repo.reschedule(day,oid2,new_eta,revision,why);st.rerun()
                     except ValueError as e:st.error(str(e))
-    st.caption('Chỉ nhận đơn đến hạn; trạng thái chuyển một lần để tránh cộng tồn hai lần.')
 
 elif page=='Đề xuất nhập hàng':
     with st.container(key='replenishment'):
-        st.html(ROOT / 'assets/replenishment.css')
         st.html(f'''
-            <header class="plan-hero">
+            <header class="dss-page-hero">
                 <div class="plan-context">
                     <span>Ngày đánh giá {origin:%d/%m/%Y}</span>
                     <span>{n(wide.shape[1])} cặp cửa hàng–mặt hàng</span>

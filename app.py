@@ -599,9 +599,10 @@ elif page=='Đề xuất nhập hàng':
             show_table(repo.log())
 
 elif page=='Mô phỏng kịch bản':
-    st.markdown('So sánh **nhập cố định** và **DSS** với cùng nhu cầu, tồn khởi tạo, ngân sách và chi phí. Không dùng snapshot chỉnh sửa ở màn hình tồn kho; mô phỏng tự khởi tạo 14 ngày bán trung bình của năm trước kỳ. Fixed dùng lượng R ngày trung bình năm trước, với R từ cấu hình bên dưới. Giá/capacity giữ giả định nghiên cứu gốc; policy DSS là quỹ đạo.')
-    st.markdown('#### 1. Kịch bản và cấu hình')
-    with st.container(border=True):
+    status = st.container()
+    summary = st.container()
+    with st.expander('Thiết lập kịch bản'):
+        st.caption('Fixed và DSS dùng cùng nhu cầu, tồn đầu, ngân sách và chi phí. Mô phỏng khởi tạo tồn từ 14 ngày bán trung bình của năm trước kỳ.')
         a,b,c=st.columns(3)
         start=a.date_input('Ngày bắt đầu mô phỏng',date(2017,4,1),min_value=date(2017,1,1),max_value=date(2017,12,1))
         days=b.selectbox('Số ngày mô phỏng',[30,60,90,91],index=0)
@@ -619,7 +620,7 @@ elif page=='Mô phỏng kịch bản':
         c.metric('Ngân sách / review',money(budget))
         d.metric('Hệ số dự báo',f'{config.demand_factor:.1f}×')
         st.caption(f'Ngân sách {money(budget)} / kỳ {config.review} ngày. Cấu hình phi ngân sách dùng chung với đề xuất sau khi bấm tính/chạy. Snapshot/PO đầu vào khác nên không hứa cùng kết quả.')
-        run=st.button('Chạy so sánh hai chính sách',type='primary')
+    run=st.button('Chạy so sánh hai chính sách',type='primary')
     actual=1.2 if scenario=='Nhu cầu tăng 20%' else shock if scenario=='Tùy chỉnh' else 1.
     effective=replace(config,lead=10 if scenario=='Giao hàng chậm' else config.lead,budget=budget*.7 if scenario=='Ngân sách giảm 30%' else budget)
     st.caption('Giao hàng chậm: lead=10 được biết trước khi lập đơn, KHÔNG mô phỏng chậm giao bất ngờ. Nhu cầu tăng là shock thực không báo trước; demand_factor chỉ điều chỉnh dự báo.')
@@ -634,24 +635,31 @@ elif page=='Mô phỏng kịch bản':
     if 'simulation' in st.session_state:
         saved_sig,scores,history,params,actual=st.session_state['simulation']
         sim_stale=saved_sig!=simsignature
-        if sim_stale:st.warning('Tham số đã đổi. Chạy lại để cập nhật; bảng dưới vẫn là lần chạy trước.')
-        if scores.calibration_version.str.contains('unavailable_or_ineligible').any():st.warning('Một số review không có residual hợp lệ; đã fallback legacy_margin. Xem review_configurations trong kết quả.')
-        st.markdown('#### 2. Kết quả so sánh Fixed và DSS')
-        a,b,c=st.columns(3);fixed,dss=scores.iloc[0],scores.iloc[1]
-        a.metric('Đáp ứng Fixed',f'{100*fixed.fill_rate:.2f}%')
-        b.metric('Đáp ứng DSS',f'{100*dss.fill_rate:.2f}%',f'{100*(dss.fill_rate-fixed.fill_rate):+.2f} điểm %')
-        c.metric('Chi phí vận hành DSS',money(dss.operating_cost))
-        a,b,c=st.columns(3)
-        a.metric('Thiếu DSS',n(dss.lost_units),f'{n(dss.lost_units-fixed.lost_units)} so với Fixed',delta_color='inverse')
-        b.metric('Tồn bình quân DSS',n(dss.avg_inventory),f'{n(dss.avg_inventory-fixed.avg_inventory)} so với Fixed',delta_color='off')
-        c.metric('Tiền mua + phí DSS',money(dss.cash_outflow))
-        show_table(scores)
+        with status:
+            if sim_stale:
+                st.warning('Tham số đã đổi. Chạy lại để cập nhật; bảng dưới vẫn là lần chạy trước.')
+            if scores.calibration_version.str.contains('unavailable_or_ineligible').any():
+                st.warning('Một số review dùng dự phòng legacy. Xem cấu hình từng review trong CSV.')
+        with summary:
+            st.subheader('Kết quả so sánh Fixed và DSS')
+            a,b,c=st.columns(3)
+            fixed,dss=scores.iloc[0],scores.iloc[1]
+            a.metric('Đáp ứng Fixed',f'{100*fixed.fill_rate:.2f}%')
+            b.metric('Đáp ứng DSS',f'{100*dss.fill_rate:.2f}%',f'{100*(dss.fill_rate-fixed.fill_rate):+.2f} điểm %')
+            c.metric('Chi phí vận hành DSS',money(dss.operating_cost))
+            a,b,c=st.columns(3)
+            a.metric('Thiếu DSS',n(dss.lost_units),f'{n(dss.lost_units-fixed.lost_units)} so với Fixed',delta_color='inverse')
+            b.metric('Tồn bình quân DSS',n(dss.avg_inventory),f'{n(dss.avg_inventory-fixed.avg_inventory)} so với Fixed',delta_color='off')
+            c.metric('Tiền mua + phí DSS',money(dss.cash_outflow))
+        st.subheader('Diễn biến theo ngày')
         tabs=st.tabs(['Tồn kho theo ngày','Thiếu hàng tích lũy','Giả định lần chạy'])
         with tabs[0]:st.altair_chart(line_chart(history,'date:T','inventory:Q','policy:N'),use_container_width=True)
         with tabs[1]:
             h=history.copy();h['lost_cumulative']=h.groupby('policy').lost.cumsum()
             st.altair_chart(line_chart(h,'date:T','lost_cumulative:Q','policy:N'),use_container_width=True)
         with tabs[2]:st.json({**params,'actual_demand_factor':actual})
-        st.download_button('Tải chỉ tiêu mô phỏng',csv_bytes(scores),'ket_qua_mo_phong.csv','text/csv',disabled=sim_stale)
-        st.download_button('Tải diễn biến theo ngày',csv_bytes(history),'dien_bien_ton_kho.csv','text/csv',disabled=sim_stale)
+        with st.expander('Bảng chỉ tiêu và xuất CSV'):
+            show_table(scores)
+            st.download_button('Tải chỉ tiêu mô phỏng',csv_bytes(scores),'ket_qua_mo_phong.csv','text/csv',disabled=sim_stale)
+            st.download_button('Tải diễn biến theo ngày',csv_bytes(history),'dien_bien_ton_kho.csv','text/csv',disabled=sim_stale)
     st.caption('Cú sốc nhu cầu chỉ tác động nhu cầu thực, không báo trước cho mô hình. Operating cost không gồm tiền mua; cash outflow = tiền mua + phí. Không có doanh thu/giá trị thu hồi nên không gọi là lợi nhuận. Mô phỏng cấp ngân sách mỗi review, không rollover; app cộng ledger trong snapshot. Engine trajectory-1 dùng chung với notebook 02; results/ và notebook 01 là lịch sử v2. DSS không được bảo đảm tốt hơn Fixed.')

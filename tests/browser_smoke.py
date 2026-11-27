@@ -41,12 +41,25 @@ def main():
                     option.click()
                     idle()
                 idle()
-                for label,name in [('Tổng quan','overview'),('Dự báo nhu cầu','forecast'),('Tồn kho và đơn chờ','inventory'),('Đề xuất nhập hàng','plan')]:
+                for label, name in [('Tổng quan', 'overview'), ('Phân tích bán hàng', 'sales'),
+                                    ('Dự báo nhu cầu', 'forecast'), ('Tồn kho và đơn chờ', 'inventory'),
+                                    ('Đề xuất nhập hàng', 'plan')]:
                     if name!='overview':page.get_by_text(label,exact=True).first.click()
                     page.get_by_role('heading',name=label,exact=True).wait_for();idle()
+                    if name == 'sales':
+                        with page.expect_download() as downloaded:
+                            page.get_by_role('button', name='Tải thống kê theo mặt hàng').click()
+                        sales = pd.read_csv(downloaded.value.path())
+                        assert len(sales) == 50 and {'item', 'sum', 'mean', 'std'} == set(sales.columns)
                     if name=='forecast':
-                        search_select('Kỳ dự báo (ngày)',30)
-                        expect(page.get_by_text('CSV giữ nguyên dữ liệu và schema hiện tại; tên tệp gắn với mốc dự báo.',exact=True)).to_be_visible()
+                        for horizon in (7, 14, 30):
+                            search_select('Kỳ dự báo (ngày)', horizon)
+                        search_select('Phương pháp', 'Seasonal Naive 7')
+                        with page.expect_download() as downloaded:
+                            page.get_by_role('button', name='Tải dự báo theo bộ lọc').click()
+                        forecasts = pd.read_csv(downloaded.value.path())
+                        assert len(forecasts) == 30 * 500 and forecasts.actual.notna().all()
+                        assert forecasts.model_version.eq('Seasonal Naive 7').all()
                     if name=='inventory':
                         search_select('Cửa hàng',10)
                         search_select('Mặt hàng',50)
@@ -123,8 +136,24 @@ def main():
                 page.get_by_role('button',name='Chạy so sánh hai chính sách',exact=True).click();idle()
                 expect(page.get_by_text('Đáp ứng DSS',exact=True)).to_be_visible(timeout=120000)
                 idle()
-                page.screenshot(path=str(output/'simulation.png'),full_page=True)
+                main.evaluate('(element) => element.scrollTop = 0')
+                page.screenshot(path=str(output / 'simulation.png'))
                 results.append({'flow':'run_fixed_dss_in_browser','result':'PASS'})
+                page.get_by_text('Thiết lập kịch bản', exact=True).click()
+                search_select('Kịch bản', 'Ngân sách giảm 30%')
+                expect(page.get_by_text('Tham số đã đổi.', exact=False)).to_be_visible()
+                exports = page.get_by_text('Bảng chỉ tiêu và xuất CSV', exact=True)
+                exports.click()
+                expect(page.get_by_role('button', name='Tải chỉ tiêu mô phỏng')).to_be_disabled()
+                expect(page.get_by_role('button', name='Tải diễn biến theo ngày')).to_be_disabled()
+                page.get_by_role('button', name='Chạy so sánh hai chính sách', exact=True).click()
+                idle()
+                if page.get_by_role('button', name='Tải chỉ tiêu mô phỏng').is_hidden():
+                    exports.click()
+                scores = download_csv('Tải chỉ tiêu mô phỏng')
+                assert scores.policy.tolist() == ['Fixed', 'DSS']
+                assert scores.budget_per_review.nunique() == 1
+                results.append({'flow': 'budget_minus_30_simulation_and_stale_exports', 'result': 'PASS'})
                 browser.close()
         finally:
             proc.terminate();proc.wait(timeout=15);log.close()

@@ -141,30 +141,34 @@ selected=filter_rows(frame,store,item)
 past=selected[selected.date<origin]
 
 if page=='Tổng quan':
-    st.markdown('#### Từ lịch sử bán hàng đến một kế hoạch nhập có giải thích')
     a,b,c,d=st.columns(4)
     a.metric('Bản ghi lịch sử',n(len(frame)));b.metric('Chuỗi dự báo',n(wide.shape[1]))
     c.metric('Tổng lượng bán 2013–2017',n(frame.sales.sum()))
     d.metric('Ngày có dữ liệu',n(wide.shape[0]))
-    a,b=st.columns([2,1])
-    with a:
-        st.subheader('Xu hướng bán hàng toàn chuỗi')
-        m=frame.groupby(frame.date.dt.to_period('M')).sales.sum().reset_index()
-        m['date']=m.date.dt.to_timestamp()
-        st.altair_chart(line_chart(m,'date:T','sales:Q'),use_container_width=True)
-    show_table(pd.DataFrame([{'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
-        {'Tệp':'test.csv','Dòng':45000,'Vai trò':'Dự báo 2018; không có nhãn'},
-        {'Tệp':'sample_submission.csv','Dòng':45000,'Vai trò':'Mẫu id/sales; sales=52 không là đáp án'}]))
-    if (ROOT/'results/forecast_metrics.csv').exists():
-        fm=pd.read_csv(ROOT/'results/forecast_metrics.csv')
-        show_table(fm[(fm.split=='test') & (fm.horizon==30)].round(3))
-    else:st.info('Chạy python research.py để tạo kết quả nghiên cứu.')
+    st.subheader('Xu hướng bán hàng toàn chuỗi')
+    monthly = frame.groupby(frame.date.dt.to_period('M')).sales.sum().reset_index()
+    monthly['date'] = monthly.date.dt.to_timestamp()
+    chart = alt.Chart(monthly).mark_line(color='#147D77', strokeWidth=2).encode(
+        x=alt.X('date:T', title='Tháng'),
+        y=alt.Y('sales:Q', title='Lượng bán (đơn vị/tháng)'),
+        tooltip=[alt.Tooltip('date:T', title='Tháng', format='%m/%Y'),
+                 alt.Tooltip('sales:Q', title='Lượng bán', format=',')],
+    ).properties(height=280)
+    st.altair_chart(chart, width='stretch')
+    with st.expander('Dữ liệu và kết quả đánh giá mô hình'):
+        show_table(pd.DataFrame([
+            {'Tệp':'train.csv','Dòng':913000,'Vai trò':'Nhãn lượng bán 2013–2017'},
+            {'Tệp':'test.csv','Dòng':45000,'Vai trò':'Dự báo 2018; không có nhãn'},
+            {'Tệp':'sample_submission.csv','Dòng':45000,'Vai trò':'Mẫu id/sales; sales=52 không là đáp án'},
+        ]))
+        if (ROOT/'results/forecast_metrics.csv').exists():
+            fm = pd.read_csv(ROOT/'results/forecast_metrics.csv')
+            show_table(fm[(fm.split=='test') & (fm.horizon==30)].round(3))
+        else:
+            st.info('Chạy python research.py để tạo kết quả nghiên cứu.')
 
 elif page == 'Phân tích bán hàng':
-    st.info(
-        'Màn hình này chỉ phân tích dữ liệu trước ngày đánh giá '
-        'để cùng mốc thông tin với quyết định.'
-    )
+    st.caption(f'Doanh số trước {origin:%d/%m/%Y} · cửa hàng {store} · mặt hàng {item}')
 
     a, b, c = st.columns(3)
     a.metric('Lượng bán trong phạm vi', n(past.sales.sum()))
@@ -174,6 +178,7 @@ elif page == 'Phân tích bán hàng':
     )
     c.metric('Bản ghi', n(len(past)))
 
+    st.subheader('Diễn biến lượng bán')
     frequency = st.selectbox(
         'Gộp dữ liệu theo',
         ['Tuần', 'Ngày', 'Tháng']
@@ -187,8 +192,11 @@ elif page == 'Phân tích bán hàng':
     )
 
     st.altair_chart(
-        line_chart(g, 'date:T', 'sales:Q'),
-        use_container_width=True
+        line_chart(g, 'date:T', 'sales:Q').encode(
+            x=alt.X('date:T', title='Ngày'),
+            y=alt.Y('sales:Q', title=f'Lượng bán (đơn vị/{frequency.lower()})'),
+        ),
+        width='stretch'
     )
 
     a, b = st.columns(2)
@@ -208,7 +216,7 @@ elif page == 'Phân tích bán hàng':
             dict(enumerate(weekday_order))
         )
 
-        chart = alt.Chart(g).mark_bar().encode(
+        chart = alt.Chart(g).mark_bar(color='#147D77').encode(
             x=alt.X(
                 'Thứ:N',
                 sort=weekday_order,
@@ -245,7 +253,7 @@ elif page == 'Phân tích bán hàng':
         g['Mặt hàng'] = g['item'].astype(str)
         item_order = g['Mặt hàng'].tolist()
 
-        chart = alt.Chart(g).mark_bar().encode(
+        chart = alt.Chart(g).mark_bar(color='#147D77').encode(
             x=alt.X(
                 'Mặt hàng:N',
                 sort=item_order,

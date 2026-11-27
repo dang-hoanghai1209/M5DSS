@@ -298,7 +298,7 @@ elif page == 'Phân tích bán hàng':
         )
 
 elif page == 'Dự báo nhu cầu':
-    st.markdown('#### 1. Thiết lập dự báo')
+    st.subheader('Thiết lập dự báo')
     with st.container(border=True):
         a,b,c=st.columns([1,1,1.2])
         horizon=a.selectbox('Kỳ dự báo (ngày)',[7,14,30],index=1,key='forecast_horizon')
@@ -309,7 +309,7 @@ elif page == 'Dự báo nhu cầu':
         st.caption('Chọn kỳ 7, 14 hoặc 30 ngày. Bộ lọc chỉ giới hạn các chuỗi hiển thị và tệp CSV tải xuống.')
     try:
         with st.spinner('Đang tính dự báo…'):fc=filter_rows(forecast_frame(day,horizon,method),store,item)
-        st.markdown('#### 2. Kết quả dự báo')
+        st.subheader('Kết quả dự báo')
         a,b,c=st.columns(3)
         a.metric('Tổng dự báo',n(fc.prediction.sum()),help='Đơn vị sản phẩm trong toàn kỳ và phạm vi đang lọc.')
         b.metric('Số chuỗi được chọn',n(fc[['store','item']].drop_duplicates().shape[0]))
@@ -319,18 +319,22 @@ elif page == 'Dự báo nhu cầu':
         forecast_chart=alt.Chart(chart).mark_line(strokeWidth=2).encode(
             x=alt.X('date:T',axis=alt.Axis(title='Ngày')),
             y=alt.Y('units:Q',axis=alt.Axis(title='Số lượng (đơn vị/ngày)')),
-            color=alt.Color('Loại:N',legend=alt.Legend(title=None)),
+            color=alt.Color('Loại:N', scale=alt.Scale(
+                domain=['Dự báo', 'Thực tế'], range=['#147D77', '#3E5678']
+            ), legend=alt.Legend(title=None)),
+            strokeDash=alt.StrokeDash('Loại:N', scale=alt.Scale(
+                domain=['Dự báo', 'Thực tế'], range=[[6, 4], [1, 0]]
+            ), legend=None),
             tooltip=[alt.Tooltip('date:T',title='Ngày'),alt.Tooltip('Loại:N'),alt.Tooltip('units:Q',title='Số lượng',format=',.2f')]
         ).properties(height=320)
-        st.altair_chart(forecast_chart,use_container_width=True)
+        st.altair_chart(forecast_chart, width='stretch')
         known=fc.dropna(subset=['actual'])
         if len(known):
             st.caption('Sai số minh họa trên dữ liệu lịch sử của bộ lọc hiện tại; không dùng để chọn lại mô hình.')
             a,b,c=st.columns(3)
             for col,(name,value) in zip([a,b,c],metrics(known.actual,known.prediction).items()):col.metric(name,f'{value:.2f}')
         else:st.info('Giai đoạn này không có sales thực tế trong dữ liệu Kaggle để tính sai số.')
-        st.markdown('#### 3. Dữ liệu chi tiết và xuất CSV')
-        with st.container(border=True):
+        with st.expander('Dữ liệu chi tiết và xuất CSV', expanded=True):
             show_table(fc.round(2))
             forecast_export=fc.assign(origin=day,**version_metadata('not_applicable',service.metadata['model_version'] if method=='HGB120' else method,policy_version='not_applicable_forecast_only'))
             forecast_export['allocation_version']='not_applicable_forecast_only'
